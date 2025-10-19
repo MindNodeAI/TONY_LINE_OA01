@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LINE OA與生成-式AI整合行銷課程簡報 (洗衣產業終極版)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // 定義高雅、舒適、現代科技感的配色方案 (參考Gemini風格)
+        const COLORS = {
+            PRIMARY_DARK: '#1A1A1A',     // 極深黑 (標題, 文字) - 高對比度
+            ACCENT_BLUE: '#00529B',      // 專業深藍 (主要強調色, 科技/信賴感)
+            ACCENT_GREEN: '#16A34A',     // 活力綠 (次要強調色, 環保/潔淨)
+            BACKGROUND_LIGHT: '#FFFFFF', // 純白 (主背景, 舒適留白)
+            GRAY_LIGHT: '#F4F4F9',      // 極淺灰 (模組背景, 區塊分隔)
+            GRAY_MEDIUM: '#E5E7EB',     // 中度灰 (邊框)
+            GRAY_DARK: '#6B7280',       // 深灰 (次要文字)
+            WARN_RED: '#D92D20',         // 警示紅
+        };
+
+        // Tony 老師照片路徑
+        const TONY_PHOTO_URL = 'https://i.postimg.cc/TPpkDFSq/TONY.jpg'; 
+        // 洗衣市場趨勢圖
+        const MARKET_TREND_IMAGE = 'https://i.postimg.cc/Zq602HZ9/18911892-002.webp'; 
+        // AI 賦能洗衣產業圖
+        const AI_TOOLBOX_IMAGE = 'https://i.postimg.cc/s2jzCjMf/AI.jpg';
+        // AI 幻覺說明圖
+        const AI_HALLUCINATION_IMAGE = 'https://i.postimg.cc/d1T9Pqzr/AI.jpg';
+        // AI 圖像生成開場圖
+        const AI_IMAGE_GENERATION_INTRO_IMAGE = 'https://i.postimg.cc/K852ybns/image.jpg';
+        // 圖像生成基礎範例圖 - 洗衣主題
+        const IMAGE_GEN_BASIC_EXAMPLE = 'https://i.postimg.cc/XYPTWvrN/01.jpg';
+        // 圖像生成進階範例圖 - 洗衣主題
+        const IMAGE_GEN_ADVANCED_EXAMPLE = 'https://i.postimg.cc/L4VwXDqF/02.jpg';
+        // TONY老師AI五象限圖
+        const AI_FIVE_QUADRANTS_IMAGE = 'https://i.postimg.cc/zXYq1yYH/AI.jpg';
+        // 萬秀洗衣店案例分析圖片
+        const WANT_SHOW_HERO_IMAGE = 'https://i.postimg.cc/FFGtGStr/01.png';
+        const WANT_SHOW_GRID_IMAGE = 'https://i.postimg.cc/rssffKW8/02.jpg';
+        const WANT_SHOW_EVOLUTION_IMAGE = 'https://i.postimg.cc/jSPZ3VWf/04.jpg';
+
+        // 全新模組 0: 課前問題與學習目標設定 (洗衣產業版)
+        const PreCourseFocus = ({ questions }) => (
+            <div id="pre-course" className="mb-16 pb-10 px-6 md:px-10" style={{ backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                <h2 className="text-3xl md:text-4xl font-extrabold pt-8 mb-6 border-b pb-3" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>模組 0: <span style={{ color: COLORS.ACCENT_BLUE }}>課前聚焦</span>與價值承諾</h2>
+                <p className="text-gray-700 mb-8 text-base md:text-lg border-b pb-4 font-bold">在課程開始前，我們先聚焦洗衣店老闆們最常遇到的幾個痛點。這些我們精心模擬的真實問題，將是貫穿本課程的核心，確保學習內容能精準對應您的日常挑戰。</p>
+                <div className="space-y-6">
+                    {questions.map((item, index) => (
+                        <div key={index} className="rounded-lg shadow-lg border-l-4 overflow-hidden transition-shadow duration-300 hover:shadow-xl" style={{ backgroundColor: COLORS.BACKGROUND_LIGHT, borderColor: COLORS.ACCENT_BLUE }}>
+                            <div className="p-4" style={{backgroundColor: COLORS.GRAY_LIGHT}}>
+                                <h4 className="text-base md:text-lg font-bold flex items-start">
+                                    <span className="text-xl mr-3 font-bold" style={{ color: COLORS.GRAY_DARK }}>Q:</span>
+                                    {item.question}
+                                </h4>
+                            </div>
+                            <div className="p-4 border-t" style={{backgroundColor: '#F0FDF4', borderColor: COLORS.GRAY_LIGHT}}>
+                                 <h4 className="text-base md:text-lg font-bold flex items-start">
+                                    <span className="text-xl mr-3 font-extrabold" style={{ color: COLORS.ACCENT_GREEN }}>A:</span>
+                                    <span style={{color: COLORS.PRIMARY_DARK}}>{item.solution}</span>
+                                </h4>
+                            </div>
+                            <div className="p-3 border-t" style={{backgroundColor: '#EFF6FF', borderColor: COLORS.GRAY_MEDIUM}}>
+                                <p className="text-sm font-bold flex items-center" style={{color: COLORS.ACCENT_BLUE}}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clipRule="evenodd" />
+                                    </svg>
+                                    <span className="font-normal">{item.guidance}</span>
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+
+        // 模組一: 講師與課程介紹
+        const InstructorAndIntro = ({ bio }) => {
+            return (
+                <div id="intro" className="mb-16 pb-10 px-6 md:px-10" style={{ backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                    <h2 className="text-3xl md:text-4xl font-extrabold pt-8 mb-6 border-b pb-3" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>模組一: 課程定位與<span style={{ color: COLORS.ACCENT_BLUE }}>講師介紹</span></h2>
+                    
+                    <div className="flex flex-col md:flex-row items-center md:items-start gap-8 p-6 mb-10 border-l-4" style={{ backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_BLUE }}>
+                        <div className="w-40 md:w-48 flex-shrink-0">
+                            <img 
+                                src={TONY_PHOTO_URL} 
+                                alt="Tony Yang 楊文澤老師" 
+                                className="w-full h-auto object-cover rounded-lg shadow-lg border-4 bg-gray-200"
+                                style={{ borderColor: COLORS.ACCENT_BLUE }}
+                                onError={(e) => { 
+                                    e.target.onerror = null; 
+                                    e.target.src = `https://placehold.co/192x240/194374/FFFFFF?text=TONY`; 
+                                }} 
+                            />
+                        </div>
+                        
+                        <div className="flex-1 text-center md:text-left">
+                            <p className="text-xl font-extrabold mb-2" style={{ color: COLORS.ACCENT_BLUE }}>講師：{bio.name}</p>
+                            <div className="text-gray-700 text-base md:text-lg space-y-3 mb-4">
+                                <p className="font-normal">
+                                    <span className="font-bold">核心定位：</span><span className="font-extrabold" style={{ color: COLORS.ACCENT_BLUE }}>{bio.position}</span>
+                                </p>
+                                <p className="font-normal">
+                                    <span className="font-bold">教學理念：</span>{bio.philosophy}
+                                </p>
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap gap-2 justify-center md:justify-start mb-6">
+                                {bio.tags.map(tag => (
+                                    <span key={tag} className="text-sm font-bold px-3 py-1 rounded-sm border" style={{ color: COLORS.PRIMARY_DARK, backgroundColor: COLORS.BACKGROUND_LIGHT, borderColor: COLORS.GRAY_LIGHT }}>{tag}</span>
+                                ))}
+                            </div>
+
+                            {/* UPDATED BIO SECTION */}
+                            {bio.detailedBio && (
+                                <div className="w-full mt-6 pt-6 border-t" style={{ borderColor: COLORS.GRAY_MEDIUM }}>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                                        {bio.detailedBio.map((item) => (
+                                            <div key={item.title}>
+                                                <h4 className="text-lg font-extrabold mb-2" style={{ color: COLORS.ACCENT_BLUE }}>
+                                                    {item.title}
+                                                </h4>
+                                                <ul className="list-disc list-inside space-y-1 pl-2 text-base">
+                                                    {item.content.map((point, i) => (
+                                                        <li key={i} className="text-gray-700 font-normal">{point}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 版權聲明組件
+        const CopyrightNotice = ({ notice }) => (
+            <div id="copyright" className="mb-16 px-6 md:px-10">
+                <div className="p-6 rounded-lg shadow-md border-l-4 flex flex-col md:flex-row items-center gap-6" style={{ backgroundColor: '#FFFBEB', borderColor: '#F59E0B' }}>
+                    <img 
+                        src="https://i.postimg.cc/pXBKwVhV/image.png" 
+                        alt="Tony Yang Logo" 
+                        className="w-40 h-40 object-contain flex-shrink-0"
+                    />
+                    <div className="flex-1 text-center md:text-left">
+                         <h3 className="text-xl font-extrabold mb-3 flex items-center justify-center md:justify-start" style={{ color: '#B45309' }}>
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            {notice.title}
+                        </h3>
+                        <div className="text-base space-y-2" style={{ color: '#78350F' }}>
+                            {notice.content.map((p, i) => <p key={i} className="font-normal">{p}</p>)}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // 模組二: 市場趨勢與商機 (洗衣產業版)
+        const MarketTrendAndOpportunity = ({ laundryIndustryFocus, goldenRules }) => {
+            const [visibleSolutions, setVisibleSolutions] = useState([]);
+            const [activeRule, setActiveRule] = useState(null);
+
+            const painPoints = laundryIndustryFocus?.painPoints || [];
+            const rules = goldenRules || [];
+
+            const toggleSolution = (index) => {
+                setVisibleSolutions(prev =>
+                    prev.includes(index) ? prev.filter(i => i !== index) : [...prev, index]
+                );
+            };
+            
+            const toggleRule = (index) => {
+                setActiveRule(activeRule === index ? null : index);
+            };
+
+            const trendAnalysis = [
+                {
+                    title: "市場洞察：典範轉移與服務升級",
+                    dataPoint: '傳統店下降9.4%，自助店翻倍成長',
+                    analysis: '台灣洗衣市場正經歷結構性轉變，消費趨勢已從單純「洗淨」，全面升級為追求<strong class="font-bold">「精緻護理」、「便利體驗」與「生活風格」</strong>。自助洗衣店的快速崛起，結合複合式空間經營，正是此趨勢的鐵證，高附加價值的服務是未來藍海。',
+                    color: COLORS.ACCENT_BLUE
+                },
+                {
+                    title: "私域紅利：在地信任的溫度經營",
+                    dataPoint: '服務半徑 500m - 2km',
+                    analysis: '即使自助洗衣興起，洗衣業的「鄰里生意」本質不變。LINE OA 是經營<strong class="font-bold">「在地信任感」</strong>的最佳工具，能將過路客轉為熟客，提供傳統店獨有的人情味與客製化服務，是<strong class="font-bold">低成本實現高黏著度</strong>的關鍵。',
+                    color: COLORS.ACCENT_BLUE
+                },
+                {
+                    title: "效率紅利：AI 導入的數位槓桿",
+                    dataPoint: '人力成本節省 30%+',
+                    analysis: '生成式 AI 是您的<strong class="font-bold">「虛擬店長」與「行銷專員」</strong>。它能自動化處理客服、產出行銷內容，將您從重複性勞動中解放，專注於<strong class="font-bold">提升專業技術與服務品質</strong>，實現智慧經營。',
+                    color: COLORS.ACCENT_GREEN
+                }
+            ];
+            
+            const platformComparisonData = [
+                { platform: 'LINE OA', trafficType: '私域流量', icon: '🚀', description: '品牌自有資產，深度經營熟客的核心渠道。', metrics: [ { label: '核心定位', value: '深度關係經營' }, { label: '觸及率', value: '90%+', highlight: true }, { label: '互動深度', value: '高 (一對一私訊)' }, { label: '數據掌控', value: '高 (自有數據)', highlight: true }, { label: '長期成本', value: '低 (訊息費用)' }, ], isRecommended: true },
+                { platform: 'Facebook / Instagram', trafficType: '公域流量', icon: '🌐', description: '擴大品牌曝光，接觸潛在新客群的流量入口。', metrics: [ { label: '核心定位', value: '品牌曝光與導流' }, { label: '觸及率', value: '5-20% (演算法)' }, { label: '互動深度', value: '中 (公開留言)' }, { label: '數據掌控', value: '低 (平台所有)', highlight: true }, { label: '長期成本', value: '高 (廣告費用)' }, ], isRecommended: false },
+                { platform: 'Email / EDM', trafficType: '私域流量', icon: '✉️', description: '適合發送會員帳單或官方通知的輔助渠道。', metrics: [ { label: '核心定位', value: '官方資訊佈達' }, { label: '觸及率', value: '15-25%' }, { label: '互動深度', value: '低 (單向通知)' }, { label: '數據掌控', value: '高 (自有數據)' }, { label: '長期成本', value: '中 (平台月費)' }, ], isRecommended: false }
+            ];
+
+            return (
+                <div id="market-trend" className="mb-16 pb-10 px-6 md:px-10" style={{ backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                    <h2 className="text-3xl md:text-4xl font-extrabold pt-8 mb-6 border-b pb-3" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>模組二: <span style={{ color: COLORS.ACCENT_BLUE }}>洗衣市場趨勢</span>與數位商機</h2>
+                    <p className="text-gray-700 mb-8 text-base md:text-lg border-b pb-4 font-bold">洞悉市場脈動，才能精準出擊。本章節將解析三大關鍵趨勢，助您找到洗衣產業的數位黃金交叉點。</p>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                        <div>
+                            <h3 className="text-2xl font-extrabold mb-4 flex items-center" style={{ color: COLORS.PRIMARY_DARK }}>
+                                <span className="text-3xl mr-2 font-extrabold" style={{ color: COLORS.ACCENT_BLUE }}>📊</span> 關鍵數據與<strong className="font-extrabold">趨勢分析</strong>
+                            </h3>
+                            <div className="w-full h-auto mb-4 rounded-md overflow-hidden shadow-lg border" style={{ borderColor: COLORS.GRAY_LIGHT }}>
+                                <img 
+                                    src={MARKET_TREND_IMAGE} 
+                                    alt="洗衣市場趨勢圖" 
+                                    className="w-full h-auto object-cover"
+                                    onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/600x400/00529B/FFFFFF?text=洗衣市場趨勢'; }}
+                                />
+                            </div>
+                            <ul className="space-y-4">
+                                {trendAnalysis.map((data, index) => (
+                                    <li key={index} className="p-4 rounded-sm shadow-md border-l-4" style={{ backgroundColor: COLORS.GRAY_LIGHT, borderColor: data.color }}>
+                                        <p className="text-xl font-extrabold mb-2" style={{ color: data.color }}>{data.title} ({data.dataPoint})</p>
+                                        <p className="text-gray-700 text-base font-normal" dangerouslySetInnerHTML={{ __html: data.analysis }}></p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div>
+                             <h3 className="text-2xl font-extrabold mb-4 flex items-center" style={{ color: COLORS.PRIMARY_DARK }}>
+                                <span className="text-3xl mr-2 text-red-600 font-extrabold">🚨</span> 洗衣產業的<strong className="font-extrabold">經營黑洞</strong>
+                            </h3>
+                            <ul className="space-y-4">
+                                {painPoints.map((point, index) => (
+                                    <li key={index} className="p-4 bg-red-50 border-l-4 rounded-sm shadow-sm border-red-500 overflow-hidden">
+                                        <span className="font-extrabold text-red-700 block mb-1 text-xl">{point.title}</span>
+                                        <p className="text-gray-700 font-normal text-base mb-3">{point.description}</p>
+                                        {point.solution && (
+                                            <div className="pt-3 border-t border-red-200">
+                                                <button 
+                                                    onClick={() => toggleSolution(index)} 
+                                                    className="font-extrabold text-base flex items-center justify-between w-full text-left transition-colors duration-300 rounded-md hover:bg-red-100 p-1 -m-1"
+                                                >
+                                                    <span className="flex items-center" style={{color: COLORS.ACCENT_GREEN}}>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                                          <path fillRule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 1 1 0 000-2z" clipRule="evenodd" />
+                                                        </svg>
+                                                        本課程解方
+                                                    </span>
+                                                    <span className="transform transition-transform duration-300">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 transform transition-transform duration-300 ${visibleSolutions.includes(index) ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" style={{ color: COLORS.ACCENT_GREEN }}>
+                                                          <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                                                        </svg>
+                                                    </span>
+                                                </button>
+                                                <div className={`accordion-content ${visibleSolutions.includes(index) ? 'open' : ''}`}>
+                                                    <p className="text-base font-normal mt-2 pl-7" style={{color: COLORS.ACCENT_GREEN}}>{point.solution}</p>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="text-2xl font-extrabold mb-6 flex items-center justify-center text-center" style={{ color: COLORS.PRIMARY_DARK }}>
+                            <span className="text-3xl mr-2 font-extrabold" style={{ color: COLORS.ACCENT_BLUE }}>⚔️</span> 三大溝通渠道專業比較：<strong className="font-extrabold">公域 vs. 私域</strong>
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            {platformComparisonData.map((platform, index) => (
+                                <div key={index} className={`rounded-lg shadow-lg border-2 p-5 flex flex-col transition-all duration-300 hover:shadow-xl hover:scale-105 ${platform.isRecommended ? 'border-blue-500 shadow-blue-200' : 'border-gray-200'}`} style={{ borderColor: platform.isRecommended ? COLORS.ACCENT_BLUE : COLORS.GRAY_MEDIUM, backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                                    <div className="text-center mb-4">
+                                        <p className={`font-bold text-sm rounded-full px-3 py-1 inline-block ${platform.trafficType.includes('私域') ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>{platform.trafficType}</p>
+                                        <h4 className="text-2xl font-extrabold mt-3" style={{ color: platform.isRecommended ? COLORS.ACCENT_BLUE : COLORS.PRIMARY_DARK }}>{platform.icon} {platform.platform}</h4>
+                                        <p className="text-sm font-bold mt-1" style={{ color: COLORS.GRAY_DARK }}>{platform.description}</p>
+                                    </div>
+                                    <ul className="space-y-3 flex-grow">
+                                        {platform.metrics.map((metric, i) => (
+                                            <li key={i} className="flex justify-between items-center text-sm border-t pt-2" style={{ borderColor: COLORS.GRAY_LIGHT }}>
+                                                <span className="font-bold text-gray-600">{metric.label}</span>
+                                                <span className={`font-extrabold text-right ${metric.highlight ? 'text-red-600' : ''}`} style={{ color: metric.highlight ? COLORS.WARN_RED : COLORS.PRIMARY_DARK }}>{metric.value}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    {platform.isRecommended && (
+                                        <p className="text-center text-sm font-bold mt-4 p-2 rounded-md" style={{ backgroundColor: COLORS.ACCENT_BLUE, color: 'white' }}>策略首選：建立品牌核心資產</p>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className='mt-12'>
+                        <h3 className="text-2xl font-extrabold mb-6 flex items-center justify-center" style={{ color: COLORS.PRIMARY_DARK }}>
+                            <span className="text-3xl mr-2 font-extrabold" style={{ color: COLORS.ACCENT_BLUE }}>💡</span> 結論：三大數位行銷<strong className="font-extrabold">黃金法則</strong>
+                        </h3>
+                        <div className="space-y-4">
+                            {rules.map((rule, index) => (
+                                <div key={index} className="rounded-lg shadow-lg border-l-4 overflow-hidden" style={{ backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_BLUE }}>
+                                    <button onClick={() => toggleRule(index)} className="w-full p-4 flex justify-between items-center text-left">
+                                        <h4 className="text-xl font-extrabold" style={{ color: COLORS.ACCENT_BLUE }}>{index + 1}. {rule.title}</h4>
+                                        <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 transform transition-transform duration-300 ${activeRule === index ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" style={{ color: COLORS.ACCENT_BLUE }}>
+                                            <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                                        </svg>
+                                    </button>
+                                    <div className={`accordion-content ${activeRule === index ? 'open' : ''}`}>
+                                        <div className="p-4 pt-0">
+                                            <p className="text-base font-bold mb-4" style={{ color: COLORS.GRAY_DARK }}>{rule.description}</p>
+                                            <div className="border-t pt-4" style={{ borderColor: COLORS.GRAY_MEDIUM }}>
+                                                <h5 className="font-extrabold text-base mb-2" style={{ color: COLORS.PRIMARY_DARK }}>如何實踐 (HOW-TO):</h5>
+                                                <ul className="list-disc list-inside space-y-2 pl-4 text-base">
+                                                    {rule.actionPoints.map((point, i) => (
+                                                        <li key={i} className="text-gray-700 font-normal" dangerouslySetInnerHTML={{ __html: point }}></li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 深度案例分析：萬秀洗衣店
+        const CaseStudyWantShowLaundry = () => {
+            const successPillars = [
+                {
+                    icon: '📸',
+                    title: '視覺策略：反差萌的 IG 爆紅',
+                    description: '核心不在於展示洗衣技術，而在於「被遺忘的衣服，也能穿出時尚」。讓 80 多歲的阿公阿嬤擔任模特兒，這種強烈的「反差萌」與高品質的復古穿搭照，迅速在視覺導向的 Instagram 上脫穎而出，成功吸引了年輕族群的目光。'
+                },
+                {
+                    icon: '❤️',
+                    title: '故事行銷：注入溫度的情感連結',
+                    description: '萬秀賣的不只是洗衣服務，而是四層動人的故事：<br/><strong>1. 衣服的故事：</strong> 每件衣服都承載著被遺忘的人情。<br/><strong>2. 家庭的故事：</strong> 祖孫三代的代間互動與情感。<br/><strong>3. 傳承的故事：</strong> 傳統洗衣職人精神的延續。<br/><strong>4. 永續的故事：</strong> 對抗快時尚，倡導珍惜舊物的價值。'
+                },
+                {
+                    icon: '🌐',
+                    title: '社群經營：跨越語言的全球擴散',
+                    description: '透過「中英雙語」文案，打破了地域限制，讓這個來自台灣鄉下的溫暖故事，被 BBC、CNN、VOGUE 等國際媒體爭相報導，引發全球性的關注與迴響。並積極與粉絲互動，建立起忠實的社群。'
+                }
+            ];
+
+            const evolutionSteps = [
+                {
+                    title: '品牌 IP 化',
+                    description: '從一家地方洗衣店，昇華為代表「活到老、時尚到老」精神的文化符號 (IP)。',
+                    image: WANT_SHOW_GRID_IMAGE,
+                    alt: '萬秀洗衣店 Instagram 貼文'
+                },
+                {
+                    title: '跨界合作與價值延伸',
+                    description: '受邀登上台北時裝週、與各大品牌聯名，甚至推出自有品牌的環保洗衣精，成功將社群聲量轉化為可持續的商業價值。',
+                    image: WANT_SHOW_EVOLUTION_IMAGE,
+                    alt: '萬秀洗衣店登上台北時裝週'
+                },
+            ];
+
+             const keyTakeaways = [
+                "<strong>找到你的獨特故事：</strong> 每家店都有自己的故事，無論是職人精神、社區連結還是家庭傳承，真實的故事最能打動人心。",
+                "<strong>數位工具是放大器：</strong> IG、LINE OA 都是低成本的工具，關鍵在於你用它們來傳遞什麼「價值」與「溫度」。",
+                "<strong>別只賣服務，要賣價值觀：</strong> 萬秀的成功，在於它觸及了「孝順」、「永續」、「懷舊」等普世價值，與顧客建立了更深層次的情感認同。"
+            ];
+
+            return (
+                <div id="case-study" className="mb-16 pb-10 px-6 md:px-10" style={{ backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                    <h2 className="text-3xl md:text-4xl font-extrabold pt-8 mb-6 border-b pb-3 font-extrabold" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>
+                        深度案例分析: <span style={{ color: COLORS.ACCENT_BLUE }}>萬秀洗衣店</span>
+                    </h2>
+                    <p className="text-gray-700 mb-8 text-base md:text-lg border-b pb-4 font-bold">
+                        在探討如何用 AI 產製內容之前，讓我們先看一個「沒有AI」，卻用最真誠的內容感動全世界的洗衣產業傳奇。萬秀洗衣店的成功，完美印證了「故事」與「情感」才是行銷的最終核心。
+                    </p>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 mb-12">
+                        <div className="lg:col-span-2">
+                             <img 
+                                src={WANT_SHOW_HERO_IMAGE}
+                                alt="萬秀洗衣店阿公阿嬤"
+                                className="w-full h-auto object-cover rounded-lg shadow-xl border-4"
+                                style={{ borderColor: COLORS.ACCENT_BLUE }}
+                            />
+                        </div>
+                        <div className="lg:col-span-3 flex flex-col justify-center">
+                            <h3 className="text-2xl font-extrabold mb-4" style={{color: COLORS.PRIMARY_DARK}}>從一間 70 年老店到全球媒體焦點</h3>
+                            <p className="text-gray-700 text-base font-normal space-y-3">
+                                一個再平凡不過的開始：台中后里一間經營了 70 年的傳統洗衣店、堆積如山的無人衣物、一對覺得自己「沒用了」的八旬老夫妻。
+                                <br/>
+                                一個充滿創意的轉捩點：孫子張瑞夫不忍看著祖父母失去活力，讓他們穿上被遺忘的舊衣，拍照上傳 Instagram。
+                                <br/>
+                                一個意想不到的結果：這個名為「WANT SHOW as young」的帳號，在一個月內吸引了超過 60 萬粉絲，將一家鄉下洗衣店，推上了世界舞台。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="text-2xl font-extrabold mb-6 text-center" style={{ color: COLORS.PRIMARY_DARK }}>
+                            成功的三大基石：視覺、故事與社群
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                            {successPillars.map((pillar, index) => (
+                                <div key={index} className="p-6 rounded-lg shadow-lg border-l-4" style={{ backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_GREEN }}>
+                                    <h4 className="text-xl font-extrabold mb-2 flex items-center" style={{ color: COLORS.ACCENT_BLUE }}>
+                                        <span className="text-3xl mr-2">{pillar.icon}</span> {pillar.title}
+                                    </h4>
+                                    <p className="text-base font-normal text-gray-700" dangerouslySetInnerHTML={{ __html: pillar.description }}></p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 className="text-2xl font-extrabold mb-6 text-center pt-8 border-t" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>
+                            從爆紅到永續：品牌的進化之路
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                             {evolutionSteps.map((step, index) => (
+                                <div key={index} className="flex flex-col items-center text-center">
+                                     <img src={step.image} alt={step.alt} className="w-full h-auto object-cover rounded-lg shadow-lg border mb-4" />
+                                     <h4 className="text-xl font-extrabold mb-2" style={{color: COLORS.ACCENT_BLUE}}>{step.title}</h4>
+                                     <p className="text-base font-normal text-gray-700">{step.description}</p>
+                                </div>
+                             ))}
+                        </div>
+                    </div>
+
+                    <div>
+                         <h3 className="text-2xl font-extrabold mb-6 text-center pt-8 border-t" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>
+                            <span className="text-3xl mr-2">💡</span>給所有洗衣店老闆的啟示
+                        </h3>
+                        <div className="p-6 rounded-lg shadow-inner border-2" style={{backgroundColor: '#EFF6FF', borderColor: COLORS.ACCENT_BLUE}}>
+                             <ul className="list-disc list-inside space-y-3 text-base text-gray-700 font-normal">
+                                {keyTakeaways.map((takeaway, index) => (
+                                    <li key={index} dangerouslySetInnerHTML={{ __html: takeaway }}></li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 業別中文對照
+        const SECTOR_NAMES = {
+            business: "商辦區",
+            residential: "住宅區",
+            school: "學區",
+            specialty: "特殊材質處理"
+        };
+
+        // 子組件: 圖文選單範例
+        const RichMenuExample = ({ example }) => (
+            <div className="flex-1 p-4 rounded-lg shadow-inner" style={{backgroundColor: COLORS.GRAY_LIGHT}}>
+                <h5 className="font-extrabold text-lg mb-2 text-center" style={{color: COLORS.ACCENT_BLUE}}>{example.title}</h5>
+                <p className="text-sm font-normal text-center mb-4" style={{color: COLORS.GRAY_DARK}}>{example.description}</p>
+                
+                <ul className="list-none space-y-2 mb-4 text-sm">
+                    {example.buttons.map((btn, i) => (
+                        <li key={i} className="flex items-start text-gray-700 font-normal border-t pt-2" style={{borderColor: COLORS.GRAY_MEDIUM}}>
+                            <span className="font-extrabold w-28 flex-shrink-0" style={{color: COLORS.PRIMARY_DARK}}>{btn.label}:</span> 
+                            <span className="pl-2">{btn.purpose}</span>
+                        </li>
+                    ))}
+                </ul>
+
+                <div className="grid grid-cols-3 gap-1 border-2 rounded-md p-1 bg-gray-400" style={{borderColor: COLORS.GRAY_MEDIUM}}>
+                    {example.buttons.map((btn, i) => (
+                        <div key={i} className="flex flex-col items-center justify-center text-center p-2 h-20 rounded-sm cursor-pointer transition-colors hover:bg-gray-200" style={{backgroundColor: COLORS.BACKGROUND_LIGHT}}>
+                            <span className="text-2xl mb-1">{btn.icon}</span>
+                            <span className="text-xs font-bold" style={{color: COLORS.PRIMARY_DARK}}>{btn.label}</span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+
+        // 模組三: LINE OA 洗衣產業 Playbook
+        const LineOAPlaybook = ({ playbook, coreFeatures }) => {
+            const content = playbook || [];
+            const [activeTab, setActiveTab] = useState(content[0]?.id || null);
+            const [activeFeature, setActiveFeature] = useState(null);
+            const activeContent = content.find(tab => tab.id === activeTab);
+            
+            const scrollToFeature = (id) => {
+                const element = document.getElementById(id);
+                if(element) {
+                    setActiveFeature(id);
+                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            };
+            
+            const toggleFeature = (id) => {
+                setActiveFeature(activeFeature === id ? null : id);
+            };
+
+            return (
+                <div id="line-oa" className="mb-16 pb-10 px-6 md:px-10" style={{ backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                    <h2 className="text-3xl md:text-4xl font-extrabold pt-8 mb-6 border-b pb-3 font-extrabold" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>模組三: <span style={{ color: COLORS.ACCENT_BLUE }}>LINE OA 洗衣產業</span> 實戰 Playbook</h2>
+                    <p className="text-gray-700 mb-8 text-base md:text-lg border-b pb-4 font-bold">本模組上半部為「四大經營環節」的戰略心法，下半部則深入解析執行戰術所必需的「四大核心功能」，兼顧戰略與戰術，確保學習效果。</p>
+                    
+                    <div className="flex flex-wrap justify-center gap-3 mb-8 p-4 rounded-sm" style={{ backgroundColor: COLORS.GRAY_LIGHT }}>
+                        {content.map((tab) => (
+                            <button
+                                key={tab.id}
+                                onClick={() => setActiveTab(tab.id)}
+                                className={`px-4 py-2 text-base md:text-lg font-extrabold transition duration-200 border-b-2 
+                                    ${activeTab === tab.id ? 'text-white shadow-md' : 'text-gray-700 border-transparent hover:bg-white'}`
+                                }
+                                style={{ 
+                                    backgroundColor: activeTab === tab.id ? COLORS.ACCENT_BLUE : COLORS.BACKGROUND_LIGHT,
+                                    borderColor: activeTab === tab.id ? COLORS.ACCENT_BLUE : COLORS.BACKGROUND_LIGHT,
+                                    color: activeTab === tab.id ? '#FFFFFF' : COLORS.PRIMARY_DARK,
+                                    boxShadow: activeTab === tab.id ? `0 4px 6px -1px rgba(0, 82, 155, 0.2)` : 'none'
+                                }}
+                            >
+                                {tab.icon} {tab.name}
+                            </button>
+                        ))}
+                    </div>
+
+                    {activeContent && (
+                        <div className="p-6 rounded-sm border-2 mb-12" style={{ borderColor: COLORS.ACCENT_BLUE, backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                            <h3 className="text-2xl font-extrabold mb-6" style={{ color: COLORS.ACCENT_BLUE }}>{activeContent.icon} {activeContent.name}: <span className="font-extrabold" style={{ color: COLORS.PRIMARY_DARK }}>{activeContent.strategy}</span></h3>
+                            
+                            <div className="flex flex-col gap-6">
+                                <div className="p-4 rounded-md border-l-4" style={{ backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_GREEN }}>
+                                    <h4 className='font-extrabold text-lg flex items-center mb-2' style={{ color: COLORS.PRIMARY_DARK }}>
+                                        <span className="text-2xl mr-2">🎯</span> 策略核心與目標
+                                    </h4>
+                                    <p className='text-gray-700 font-normal text-base'>{activeContent.goal}</p>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                     <div className="p-4 rounded-md border-l-4" style={{ backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_GREEN }}>
+                                        <h4 className='font-extrabold text-lg flex items-center mb-2' style={{ color: COLORS.PRIMARY_DARK }}>
+                                            <span className="text-2xl mr-2">🛠️</span> 關鍵工具應用
+                                        </h4>
+                                        <p className='text-gray-700 font-normal text-base'><span className='font-bold' style={{ color: COLORS.ACCENT_BLUE }}>{activeContent.tools.join('、 ')}</span></p>
+                                    </div>
+                                    <div className="p-4 rounded-md border-l-4" style={{ backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_GREEN }}>
+                                        <h4 className='font-extrabold text-lg flex items-center mb-2' style={{ color: COLORS.PRIMARY_DARK }}>
+                                             <span className="text-2xl mr-2">💡</span> 在地化實戰案例
+                                        </h4>
+                                        <ul className="space-y-2 text-gray-700 font-normal text-base">
+                                             {Object.entries(activeContent.examples).map(([sector, text]) => (
+                                                <li key={sector}>
+                                                    <strong style={{color: COLORS.PRIMARY_DARK}}>{SECTOR_NAMES[sector] || sector}：</strong>{text}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                 {activeContent.id === 'engage' && (
+                                     <div className="p-4 rounded-md border-l-4" style={{ backgroundColor: '#FFFBEB', borderColor: '#F59E0B' }}>
+                                        <h4 className='font-extrabold text-lg flex items-center mb-2' style={{ color: '#B45309' }}>
+                                            <span className="text-2xl mr-2">⚖️</span> 自動化與效率的黃金比例
+                                        </h4>
+                                        <p className='font-normal text-base' style={{ color: '#78350F' }}>
+                                            運用<strong className='font-bold'>「80/20法則」</strong>：讓<strong className='font-bold'>自動化回應與通知</strong>處理 80% 的例行公事（如價目表、洗衣進度通知），將您寶貴的人力釋放出來，專注於 20% 需要<strong className='font-bold'>專業判斷與客訴處理</strong>的關鍵互動上（如特殊污漬處理諮詢、衣物損壞賠償溝通）。
+                                        </p>
+                                    </div>
+                                 )}
+
+                                <div className="p-4 rounded-md border-l-4" style={{ backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_GREEN }}>
+                                     <h4 className='font-extrabold text-lg flex items-center mb-2' style={{ color: COLORS.PRIMARY_DARK }}>
+                                         <span className="text-2xl mr-2">🚀</span> 數據與進階應用
+                                     </h4>
+                                     <p className='text-gray-700 text-base font-normal'>{activeContent.advanced}</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="mt-16">
+                         <h3 className="text-3xl font-extrabold mb-6 text-center border-t pt-10" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>
+                            <span style={{color: COLORS.ACCENT_BLUE}}>四大基礎核心功能</span>深度解析
+                        </h3>
+
+                        <div className="flex flex-wrap justify-center gap-4 mb-8 p-4 rounded-lg shadow-md" style={{backgroundColor: COLORS.GRAY_LIGHT}}>
+                            {coreFeatures.map(feature => (
+                                <button
+                                    key={`nav-${feature.id}`}
+                                    onClick={() => scrollToFeature(feature.id)}
+                                    className="px-4 py-2 text-base font-extrabold transition duration-300 rounded-md flex items-center gap-2 bg-white hover:bg-blue-100 border-2 border-blue-200 hover:border-blue-400"
+                                    style={{color: COLORS.ACCENT_BLUE}}
+                                >
+                                    {feature.icon}
+                                    {feature.title.split('：')[0]}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="space-y-4">
+                            {coreFeatures.map(feature => (
+                                <div key={feature.id} id={feature.id} className="rounded-lg shadow-lg border-l-4 overflow-hidden" style={{backgroundColor: COLORS.BACKGROUND_LIGHT, borderColor: COLORS.ACCENT_GREEN}}>
+                                   <button onClick={() => toggleFeature(feature.id)} className="w-full p-4 flex justify-between items-center text-left">
+                                       <h4 className="text-2xl font-extrabold flex items-center" style={{ color: COLORS.PRIMARY_DARK }}>
+                                            <span className="text-3xl mr-3">{feature.icon}</span> {feature.title}
+                                       </h4>
+                                       <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 transform transition-transform duration-300 ${activeFeature === feature.id ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" style={{ color: COLORS.ACCENT_BLUE }}>
+                                           <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                                       </svg>
+                                   </button>
+                                   <div className={`accordion-content ${activeFeature === feature.id ? 'open' : ''}`}>
+                                        <div className="px-4 pb-4">
+                                            <p className="text-base font-bold mb-4" style={{ color: COLORS.GRAY_DARK }}>{feature.description}</p>
+                                            <div className="space-y-3">
+                                                {feature.points.map((point, index) => (
+                                                     <div key={index} className="p-3 border-t" style={{borderColor: COLORS.GRAY_LIGHT}}>
+                                                        <h5 className="font-extrabold text-lg mb-1" style={{color: COLORS.ACCENT_BLUE}}>{point.title}</h5>
+                                                        <p className="text-gray-700 font-normal text-base" dangerouslySetInnerHTML={{ __html: point.content }}></p>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            {feature.id === 'rich-menu' && feature.richMenuExamples && (
+                                                <div className="mt-4 pt-4 border-t" style={{borderColor: COLORS.GRAY_LIGHT}}>
+                                                    <h5 className="font-extrabold text-lg mb-4 text-center" style={{color: COLORS.PRIMARY_DARK}}>【圖文選單設計範例】</h5>
+                                                    <div className="flex flex-col md:flex-row gap-6">
+                                                        {feature.richMenuExamples.map((ex, i) => (
+                                                            <RichMenuExample key={i} example={ex} />
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {feature.id === 'keyword-reply' && feature.keywordExamples && (
+                                                <div className="mt-4 pt-4 border-t" style={{borderColor: COLORS.GRAY_LIGHT}}>
+                                                    <h5 className="font-extrabold text-lg mb-4 text-center" style={{color: COLORS.PRIMARY_DARK}}>【關鍵字與回應訊息實戰範例】</h5>
+                                                    <div className="space-y-4">
+                                                        {feature.keywordExamples.map((ex, i) => (
+                                                            <div key={i} className="p-4 rounded-md shadow-sm border" style={{backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.GRAY_MEDIUM}}>
+                                                                <p className="font-extrabold text-base mb-2" style={{color: COLORS.ACCENT_BLUE}}>{ex.category}</p>
+                                                                <p className="text-sm font-bold mb-1" style={{color: COLORS.PRIMARY_DARK}}>觸發關鍵字 (可設多組):</p>
+                                                                <div className="flex flex-wrap gap-2 mb-3">
+                                                                    {ex.keywords.map(kw => <code key={kw} className="text-xs px-2 py-1 bg-gray-200 rounded">{kw}</code>)}
+                                                                </div>
+                                                                <p className="text-sm font-bold mb-1" style={{color: COLORS.PRIMARY_DARK}}>建議自動回應訊息:</p>
+                                                                <div className="text-sm p-3 bg-white rounded whitespace-pre-wrap font-normal" style={{fontFamily: 'monospace', color: COLORS.PRIMARY_DARK}}>{ex.response}</div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {feature.id === 'coupon-design' && feature.couponExamples && (
+                                                 <div className="mt-4 pt-4 border-t" style={{borderColor: COLORS.GRAY_LIGHT}}>
+                                                    <h5 className="font-extrabold text-lg mb-4 text-center" style={{color: COLORS.PRIMARY_DARK}}>【四種策略券型設計範例】</h5>
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                        {feature.couponExamples.map((ex, i) => (
+                                                            <div key={i} className="p-4 rounded-lg shadow-inner flex flex-col items-center text-center border-t-4" style={{backgroundColor: COLORS.GRAY_LIGHT, borderColor: ex.color || COLORS.ACCENT_GREEN}}>
+                                                                <span className="text-4xl mb-2">{ex.icon}</span>
+                                                                <p className="font-extrabold text-lg" style={{color: COLORS.ACCENT_BLUE}}>{ex.title}</p>
+                                                                <p className="font-bold text-base my-2" style={{color: COLORS.PRIMARY_DARK}}>{ex.description}</p>
+                                                                <p className="text-sm font-normal text-gray-600 flex-grow">{ex.details}</p>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+
+        // 全新組件：動手實作區塊
+        const PracticalExercise = ({ id, icon, title, description, steps }) => (
+            <div id={id} className="my-16 px-6 md:px-10">
+                <div className="p-6 rounded-lg shadow-lg border-2" style={{ backgroundColor: '#EFF6FF', borderColor: COLORS.ACCENT_BLUE }}>
+                    <h3 className="text-2xl font-extrabold mb-3 flex items-center" style={{ color: COLORS.ACCENT_BLUE }}>
+                        <span className="text-3xl mr-3">{icon}</span>
+                        {title}
+                    </h3>
+                    <p className="text-base font-normal mb-6" style={{ color: COLORS.GRAY_DARK }}>{description}</p>
+                    <div className="space-y-4">
+                        {steps.map((step, index) => (
+                            <div key={index} className="flex items-start p-4 rounded-md" style={{ backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                                <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center mr-4" style={{ backgroundColor: COLORS.ACCENT_BLUE, color: 'white' }}>
+                                    <span className="font-extrabold">{index + 1}</span>
+                                </div>
+                                <p className="flex-1 text-base font-normal" style={{color: COLORS.PRIMARY_DARK}} dangerouslySetInnerHTML={{ __html: step }}></p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+
+        // 模組四: 生成式 AI 的魔法工具箱 (洗衣產業版)
+        const AIToolbox = ({ aiTools, promptFramework, imagePromptingFramework, imageEditingFramework, aiRisks, exercises }) => {
+            const [activeCategory, setActiveCategory] = useState(null);
+
+            const toggleCategory = (index) => {
+                setActiveCategory(activeCategory === index ? null : index);
+            };
+
+            return (
+                <div id="ai-toolbox" className="mb-16 pb-10 px-6 md:px-10" style={{ backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                    <h2 className="text-3xl md:text-4xl font-extrabold pt-8 mb-6 border-b pb-3 font-extrabold" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>模組四: <span style={{ color: COLORS.ACCENT_BLUE }}>AI 賦能洗衣產業</span>內容產製</h2>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 pb-8 border-b" style={{borderColor: COLORS.GRAY_LIGHT}}>
+                        <div>
+                            <h4 className="font-extrabold text-xl mb-2 flex items-center" style={{color: COLORS.ACCENT_BLUE}}>
+                                <span className="text-2xl mr-2">🚀</span> 生成式AI的崛起：從助理到創意夥伴
+                            </h4>
+                            <p className="text-gray-700 font-normal text-base">
+                                生成式 AI 已不再是遙不可及的科技名詞。對於資源有限的洗衣店家而言，這代表著一個前所未有的機會：您不再需要龐大的行銷團隊，因為 AI 就是您 24 小時不打烊的文案師、設計師與策略師，協助您解決內容產製的瓶頸。
+                            </p>
+                        </div>
+                        <div>
+                            <h4 className="font-extrabold text-xl mb-2 flex items-center" style={{color: COLORS.ACCENT_GREEN}}>
+                               <span className="text-2xl mr-2">🤝</span> AI 與 LINE OA 的完美結合：解決內容的最終瓶頸
+                            </h4>
+                            <p className="text-gray-700 font-normal text-base">
+                                如果說 LINE OA 為您打造了一個珍貴的「在地私域流量池」，那麼生成式 AI 就是注入這個池子的「源頭活水」。過去店家的困境是：「我辛苦招募了鄰居好友，卻不知道該發什麼內容？」AI 能幫助您源源不絕地產出高品質、在地化的內容，用以教育顧客、建立信任、促進消費。
+                            </p>
+                        </div>
+                    </div>
+                    <p className="text-gray-700 mb-8 text-base md:text-lg font-bold">接下來，我們將動手實作，活用 TONY 老師的實戰心法，學習如何駕馭這位強大的 AI 夥伴，高效產出專業級的行銷內容。</p>
+
+                    <div className="w-full h-auto mb-10 rounded-md overflow-hidden shadow-lg border" style={{ borderColor: COLORS.GRAY_LIGHT }}>
+                        <img 
+                            src={AI_TOOLBOX_IMAGE} 
+                            alt="AI 賦能洗衣產業示意圖" 
+                            className="w-full h-auto object-cover"
+                            onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/1200x600/00529B/FFFFFF?text=AI賦能洗衣產業'; }}
+                        />
+                    </div>
+                    
+                    <div className="space-y-4 mb-12">
+                        {aiTools.map((category, index) => (
+                            <div key={index} className="rounded-lg shadow-lg border-l-4 overflow-hidden" style={{backgroundColor: COLORS.BACKGROUND_LIGHT, borderColor: COLORS.ACCENT_BLUE}}>
+                                <button onClick={() => toggleCategory(index)} className="w-full p-4 flex justify-between items-center text-left">
+                                    <h4 className="text-2xl font-extrabold flex items-center" style={{ color: COLORS.PRIMARY_DARK }}>
+                                        <span className="text-3xl mr-3">{category.icon}</span> {category.category}
+                                    </h4>
+                                     <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 transform transition-transform duration-300 ${activeCategory === index ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" style={{ color: COLORS.ACCENT_BLUE }}>
+                                        <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                                    </svg>
+                                </button>
+                                 <div className={`accordion-content ${activeCategory === index ? 'open' : ''}`}>
+                                    <div className="px-4 pb-4">
+                                        <div className="space-y-4">
+                                            {category.tools.map((tool, toolIndex) => (
+                                                <div key={toolIndex} className="p-4 border-t" style={{borderColor: COLORS.GRAY_LIGHT}}>
+                                                    <h5 className="font-extrabold text-lg mb-1" style={{color: COLORS.ACCENT_BLUE}}>{tool.name}</h5>
+                                                    <p className="text-gray-700 font-normal text-base mb-2">{tool.description}</p>
+                                                    <p className="text-sm p-3 rounded-md" style={{backgroundColor: COLORS.GRAY_LIGHT}} dangerouslySetInnerHTML={{ __html: tool.lineOaApplication }}></p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <h3 className="text-2xl font-extrabold mb-4 mt-16 flex items-center border-t pt-10" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>
+                        <span className="text-3xl mr-2 font-extrabold" style={{ color: COLORS.ACCENT_BLUE }}>💡</span> 與 AI 溝通的<strong className="font-extrabold">核心心法</strong> (文本生成)
+                    </h3>
+                    <p className="text-gray-700 mb-6 text-base md:text-lg font-bold">學會對 AI「下達指令」的藝術。掌握 TONY 老師獨創的 Prompt 框架，確保 AI 能精準產出您腦中的完美內容。</p>
+                    
+                    <PromptFramework framework={promptFramework} />
+                    
+                    <PracticalExercise {...exercises.textPrompt} />
+
+
+                    <div className="w-full h-auto mt-16 pt-10 border-t rounded-md overflow-hidden" style={{ borderColor: COLORS.GRAY_LIGHT }}>
+                        <img 
+                            src={AI_IMAGE_GENERATION_INTRO_IMAGE} 
+                            alt="AI 圖像生成示意圖" 
+                            className="w-full h-auto object-cover rounded-lg shadow-xl border"
+                        />
+                    </div>
+
+                    <ImagePromptingFramework framework={imagePromptingFramework} />
+                    <ImageEditingFramework framework={imageEditingFramework} />
+                    
+                    <PracticalExercise {...exercises.imagePrompt} />
+
+
+                    <div className='mt-12'>
+                        <h3 className="text-2xl font-extrabold mb-6 flex items-center justify-center" style={{ color: COLORS.PRIMARY_DARK }}>
+                            <span className="text-3xl mr-2 font-extrabold" style={{ color: COLORS.WARN_RED }}>⚠️</span> AI的雙面刃：<strong className="font-extrabold">風險與道德考量</strong>
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {aiRisks.map((risk, index) => (
+                                <div key={index} className="p-4 rounded-lg border-l-4" style={{ backgroundColor: '#FFF1F2', borderColor: COLORS.WARN_RED }}>
+                                    <h4 className='font-extrabold text-lg flex items-center mb-2' style={{ color: '#991B1B' }}>
+                                        {risk.title}
+                                    </h4>
+                                    <p className='text-base font-normal' style={{ color: '#7F1D1D' }}>{risk.description}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+
+        // 子組件：Prompt 溝通心法
+        const PromptFramework = ({ framework }) => {
+            const steps = framework || [];
+            if (steps.length === 0) return null;
+
+            const basicStep = steps[0];
+            const advancedSteps = steps.slice(1);
+
+            const [activeIndex, setActiveIndex] = useState(null);
+
+            const toggleStep = (index) => {
+                setActiveIndex(activeIndex === index ? null : index);
+            };
+
+            return (
+                <div>
+                    <div className="p-6 rounded-sm border-2 mb-8 shadow-inner" style={{ borderColor: COLORS.ACCENT_BLUE, backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                        <h4 className="text-2xl font-extrabold mb-2 flex items-center" style={{ color: COLORS.ACCENT_BLUE }}>
+                            <span className="text-3xl mr-3 font-extrabold">{basicStep.icon}</span> {basicStep.title}
+                        </h4>
+                        <p className='font-bold text-lg mb-4' style={{ color: COLORS.PRIMARY_DARK }}>{basicStep.subtitle}</p>
+                        <p className="font-normal text-gray-700 mb-4">{basicStep.description}</p>
+                        
+                        <ul className="space-y-3">
+                            {basicStep.elements.map((el, i) => (
+                                <li key={i} className={`p-3 border-l-4 ${ el.name.includes("審核") ? 'bg-yellow-100 border-yellow-400' : ''}`} style={{ backgroundColor: el.name.includes("背景資料") ? '#E0F2FE' : (el.name.includes("審核") ? '#FEF9C3' : COLORS.GRAY_LIGHT), borderColor: el.name.includes("背景資料") ? '#3B82F6' : (el.name.includes("審核") ? '#FBBF24' : COLORS.ACCENT_GREEN) }}>
+                                    <span className="font-extrabold block" style={{ color: COLORS.PRIMARY_DARK }}>{el.name}</span>
+                                    <span className="font-normal text-gray-700" dangerouslySetInnerHTML={{ __html: el.detail }}></span>
+                                    {el.imgSrc && (
+                                        <div className="mt-4">
+                                            <img src={el.imgSrc} alt="AI Context Illustration" className="w-full h-auto rounded-lg shadow-md border" />
+                                        </div>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {advancedSteps.length > 0 && (
+                        <>
+                            <h4 className="text-xl font-extrabold mb-4 border-t pt-6" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>進階對話與優化技巧 (多輪對話)：</h4>
+                            <div className="space-y-4">
+                                {advancedSteps.map((step, index) => (
+                                    <div key={index} className="border-l-4 shadow-md" style={{ borderColor: COLORS.ACCENT_BLUE }}>
+                                        <button
+                                            onClick={() => toggleStep(index)}
+                                            className="flex justify-between items-center w-full p-4 transition-colors"
+                                            style={{ 
+                                                backgroundColor: activeIndex === index ? COLORS.GRAY_LIGHT : COLORS.BACKGROUND_LIGHT,
+                                            }}
+                                        >
+                                            <span className="text-xl font-extrabold flex items-center text-left" style={{ color: COLORS.PRIMARY_DARK }}>
+                                                <span className="text-3xl mr-3 font-mono font-extrabold" style={{ color: COLORS.ACCENT_BLUE }}>{step.icon}</span> {step.title}
+                                            </span>
+                                            <span className="text-2xl font-extrabold flex-shrink-0 ml-4" style={{ color: COLORS.ACCENT_BLUE }}>{activeIndex === index ? '−' : '+'}</span>
+                                        </button>
+                                        {activeIndex === index && (
+                                            <div className="p-4 text-gray-700 text-base md:text-lg bg-white border-t border-gray-300">
+                                                <p className='font-extrabold mb-2' style={{ color: COLORS.PRIMARY_DARK }}>{step.subtitle}</p>
+                                                <p className="font-normal"  dangerouslySetInnerHTML={{ __html: step.description }}></p>
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+        };
+
+        // 子組件：圖像生成技巧 (洗衣產業版)
+        const ImagePromptingFramework = ({ framework }) => {
+            return (
+                 <div className="mb-12 mt-16 border-t pt-10" style={{borderColor: COLORS.GRAY_LIGHT}}>
+                    <h3 className="text-2xl font-extrabold mb-4 mt-8 flex items-center" style={{ color: COLORS.PRIMARY_DARK }}>
+                        <span className="text-3xl mr-2 font-extrabold" style={{ color: COLORS.ACCENT_GREEN }}>🖼️</span> {framework.title}
+                    </h3>
+                    <p className="text-gray-700 mb-6 text-base md:text-lg font-bold">{framework.description}</p>
+                    
+                    <div className="p-6 rounded-lg shadow-lg border-l-4 mb-8" style={{backgroundColor: COLORS.BACKGROUND_LIGHT, borderColor: COLORS.ACCENT_BLUE}}>
+                        <h4 className="text-xl font-extrabold mb-3" style={{ color: COLORS.ACCENT_BLUE }}>{framework.foundation.title}</h4>
+                        <p className="text-gray-700 mb-4 font-normal">{framework.foundation.description}</p>
+                        <div className="flex flex-col md:flex-row gap-4">
+                            {framework.foundation.elements.map((el, i) => (
+                                <div key={i} className="flex-1 p-3 rounded-md" style={{backgroundColor: COLORS.GRAY_LIGHT}}>
+                                     <span className="font-extrabold block text-lg" style={{ color: COLORS.PRIMARY_DARK }}>{el.name}</span>
+                                     <span className="font-normal text-sm text-gray-600" dangerouslySetInnerHTML={{ __html: el.detail }}></span>
+                                </div>
+                            ))}
+                        </div>
+                         <div className="w-full h-auto my-6 rounded-md overflow-hidden shadow-lg border">
+                            <img src={IMAGE_GEN_BASIC_EXAMPLE} alt="基礎結構示意圖" className="w-full h-auto object-cover" onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/800x400/CCCCCC/FFFFFF?text=基礎圖像生成範例'; }}/>
+                        </div>
+                    </div>
+
+                     <div className="p-6 rounded-lg shadow-lg border-l-4" style={{backgroundColor: COLORS.BACKGROUND_LIGHT, borderColor: COLORS.ACCENT_BLUE}}>
+                        <h4 className="text-xl font-extrabold mb-3" style={{ color: COLORS.ACCENT_BLUE }}>{framework.advanced.title}</h4>
+                        <p className="text-gray-700 mb-4 font-normal">{framework.advanced.description}</p>
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {framework.advanced.elements.map((el, i) => (
+                                <div key={i} className="p-4 rounded-md border-t-4" style={{backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_GREEN}}>
+                                     <span className="font-extrabold block text-lg mb-1" style={{ color: COLORS.PRIMARY_DARK }}>{el.name}</span>
+                                     <span className="font-normal text-sm text-gray-600 mb-2">{el.description}</span>
+                                     <code className="text-xs p-2 bg-gray-200 rounded block whitespace-pre-wrap">{el.example}</code>
+                                </div>
+                            ))}
+                        </div>
+                         <div className="w-full h-auto my-6 rounded-md overflow-hidden shadow-lg border">
+                            <img src={IMAGE_GEN_ADVANCED_EXAMPLE} alt="進階技法示意圖" className="w-full h-auto object-cover" onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/800x400/CCCCCC/FFFFFF?text=進階圖像生成範例'; }}/>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 子組件：圖像編修與整合
+        const ImageEditingFramework = ({ framework }) => (
+            <div className="mb-12 mt-16 border-t pt-10" style={{borderColor: COLORS.GRAY_LIGHT}}>
+                <h3 className="text-2xl font-extrabold mb-4 mt-8 flex items-center" style={{ color: COLORS.PRIMARY_DARK }}>
+                    <span className="text-3xl mr-2 font-extrabold" style={{ color: COLORS.ACCENT_GREEN }}>{framework.icon}</span> {framework.title}
+                </h3>
+                <p className="text-gray-700 mb-6 text-base md:text-lg font-bold">{framework.description}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {framework.points.map((point, index) => (
+                        <div key={index} className="p-4 rounded-lg shadow-md border-l-4" style={{backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_BLUE}}>
+                            <h5 className="font-extrabold text-lg mb-2" style={{color: COLORS.ACCENT_BLUE}}>{point.title}</h5>
+                            <p className="text-sm font-normal text-gray-700">{point.content}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        // 模組五: 行銷大師心法與策略高度
+        const MasterMindset = ({ mindsets }) => {
+            const quotes = mindsets || [];
+            return (
+                <div id="mindset" className="mb-16 pb-10 px-6 md:px-10" style={{ backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                    <h2 className="text-3xl md:text-4xl font-extrabold pt-8 mb-6 border-b pb-3 font-extrabold" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>模組五: <span style={{ color: COLORS.ACCENT_BLUE }}>行銷大師</span>心法與策略高度</h2>
+                    <p className="text-gray-700 mb-8 text-base md:text-lg border-b pb-4 font-bold">工具終將改變，但商業的底層 logique 與人性洞察永恆不變。本章節將帶您回歸行銷的本質，確保您的數位策略不失溫度與價值。</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {quotes.map((mindset, index) => (
+                            <div 
+                                key={index} 
+                                className={`p-6 shadow-lg transition-all duration-300 border-t-4 hover:scale-105 hover:shadow-xl`}
+                                style={{ backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_BLUE }}
+                            >
+                                <h3 className={`text-xl font-bold mb-3`} style={{ color: COLORS.PRIMARY_DARK }}>
+                                    <span style={{ color: COLORS.ACCENT_BLUE }}>“</span>{mindset.quote}
+                                </h3>
+                                <p className={`mt-4 text-base font-bold text-right`} style={{ color: COLORS.ACCENT_BLUE }}>
+                                    —— {mindset.author}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // 附錄組件 (洗衣產業版)
+        const Appendix = ({ tools, framework }) => {
+            const groupedTools = tools.reduce((acc, tool) => {
+                const { category } = tool;
+                if (!acc[category]) {
+                    acc[category] = [];
+                }
+                acc[category].push(tool);
+                return acc;
+            }, {});
+            
+            const [activeQuadrant, setActiveQuadrant] = useState(null);
+
+            const toggleQuadrant = (index) => {
+                setActiveQuadrant(activeQuadrant === index ? null : index);
+            };
+
+            return (
+                <div id="appendix" className="mb-16 pb-10 px-6 md:px-10" style={{ backgroundColor: COLORS.BACKGROUND_LIGHT }}>
+                    <h2 className="text-3xl md:text-4xl font-extrabold pt-8 mb-6 border-b pb-3 font-extrabold" style={{ color: COLORS.PRIMARY_DARK, borderColor: COLORS.GRAY_LIGHT }}>附錄</h2>
+                    
+                    <div className="mb-12">
+                        <h3 className="text-2xl font-extrabold mb-4" style={{color: COLORS.ACCENT_BLUE}}>附錄一: TONY 老師常用生成式 AI 工具列表</h3>
+                        <p className="text-gray-700 mb-8 text-base font-normal">工欲善其事，必先利其器。這份列表彙整了 TONY 老師在多年實戰中，親身驗證、最常使用的 AI 工具，希望能幫助您在數位行銷的道路上，如虎添翼。</p>
+                        <div className="overflow-x-auto shadow-lg rounded-lg border" style={{borderColor: COLORS.GRAY_MEDIUM}}>
+                            <table className="min-w-full divide-y divide-gray-200 table-fixed">
+                                <thead style={{backgroundColor: COLORS.ACCENT_BLUE}}>
+                                    <tr>
+                                        <th scope="col" className="w-[18%] px-4 py-3 text-left text-sm font-extrabold text-white uppercase tracking-wider">類別</th>
+                                        <th scope="col" className="w-[22%] px-4 py-3 text-left text-sm font-extrabold text-white uppercase tracking-wider">工具名稱</th>
+                                        <th scope="col" className="w-[30%] px-4 py-3 text-left text-sm font-extrabold text-white uppercase tracking-wider">核心用途</th>
+                                        <th scope="col" className="w-[30%] px-4 py-3 text-left text-sm font-extrabold text-white uppercase tracking-wider">典型使用時機</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                    {Object.entries(groupedTools).map(([category, toolsInCategory]) => (
+                                        toolsInCategory.map((tool, toolIndex) => (
+                                            <tr key={`${category}-${tool.toolName}`} className="hover:bg-gray-50">
+                                                {toolIndex === 0 && (
+                                                    <td rowSpan={toolsInCategory.length} className="px-4 py-4 align-top whitespace-nowrap font-extrabold border-r" style={{color: COLORS.ACCENT_BLUE, borderColor: COLORS.GRAY_MEDIUM}}>
+                                                        {category}
+                                                    </td>
+                                                )}
+                                                <td className="px-4 py-4 align-top font-bold" style={{color: COLORS.PRIMARY_DARK, wordBreak: 'break-all'}}>{tool.toolName}</td>
+                                                <td className="px-4 py-4 align-top text-sm text-gray-700 font-normal">{tool.coreUse}</td>
+                                                <td className="px-4 py-4 align-top text-sm text-gray-700 font-normal">{tool.typicalUseCase}</td>
+                                            </tr>
+                                        ))
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="text-2xl font-extrabold mb-4 pt-8 border-t" style={{color: COLORS.ACCENT_BLUE, borderColor: COLORS.GRAY_LIGHT}}>附錄二: TONY 老師的 AI 五象限</h3>
+                        <p className="text-gray-700 mb-8 text-base font-normal">{framework.description}</p>
+                         <div className="w-full h-auto mb-8 rounded-md overflow-hidden shadow-lg border">
+                            <img src={framework.imageUrl} alt="TONY 老師的 AI 五象限" className="w-full h-auto object-cover"/>
+                        </div>
+                        <div className="space-y-4">
+                            {framework.quadrants.map((q, index) => (
+                                <div key={q.id} className="rounded-lg shadow-lg border-l-4 overflow-hidden" style={{backgroundColor: COLORS.GRAY_LIGHT, borderColor: COLORS.ACCENT_GREEN}}>
+                                     <button onClick={() => toggleQuadrant(index)} className="w-full p-4 flex justify-between items-center text-left">
+                                        <h4 className="text-xl font-extrabold" style={{color: COLORS.PRIMARY_DARK}}>{q.symbol} ({q.title})</h4>
+                                        <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 transform transition-transform duration-300 ${activeQuadrant === index ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" style={{ color: COLORS.ACCENT_BLUE }}>
+                                            <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                                        </svg>
+                                     </button>
+                                     <div className={`accordion-content ${activeQuadrant === index ? 'open' : ''}`}>
+                                        <div className="px-4 pb-4">
+                                            <p className="text-base font-bold mb-2" style={{color: COLORS.ACCENT_BLUE}}>核心：{q.core}</p>
+                                            <p className="text-base font-normal mb-3 text-gray-700">{q.explanation}</p>
+                                            <p className="text-sm p-3 rounded-md" style={{backgroundColor: COLORS.BACKGROUND_LIGHT}}><strong>洗衣產業應用：</strong>{q.application}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                </div>
+            );
+        };
+
+
+        // Main App Component
+        const App = () => {
+            // 課程資料
+            const data = {
+                preCourseQuestions: [
+                    { question: "傳統洗衣店如何與大型連鎖、智慧自助洗衣店競爭？", solution: "我們的策略是「做深，不做廣」。透過 LINE OA 深耕在地鄰里關係，提供連鎖店無法比擬的「人性化服務」與「客製化關懷」，並用 AI 提升效率，將傳統店的溫度與現代店的效率完美結合。", guidance: "【模組二】的黃金法則與【模組三】的在地化 Playbook 將會是您的致勝關鍵。" },
+                    { question: "我的客群年齡層偏高，他們會用 LINE 嗎？如何引導他們使用？", solution: "您會驚訝地發現，LINE 在台灣是跨年齡層的通訊軟體。課程將教您如何設計「實體引導流程」，透過簡單的 QR Code 掃描與明確的誘因（如：集點卡、首次優惠），讓熟齡客群也能輕鬆上手，享受數位便利。", guidance: "【模組三】的「引流：好友招募」與四大核心功能解析，將提供完整的實戰步驟。" },
+                    { question: "我每天都在店裡忙，根本沒時間發文、想活動，AI 真的能幫我嗎？", solution: "絕對可以！AI 就是您的「虛擬行銷小編」。您將學會如何用 10 分鐘，透過 TONY 老師的 Prompt 框架，讓 AI 為您規劃一整週的貼文主題、撰寫專業的洗衣知識文案，甚至設計優惠券圖片。", guidance: "【模組四：AI 賦能工具箱】將是您解放時間、提升效率的魔法寶典。" },
+                    { question: "如何透過 LINE 處理客訴，例如衣物損壞或遺失的問題？", solution: "課程將教您建立一套「標準化客訴處理流程」。運用 LINE 的一對一聊天功能，搭配 AI 輔助，您可以即時記錄、拍照存證，並引用預設的處理條款範本，讓溝通更有效率、更具專業性，同時避免公開的負面評論。", guidance: "【模組三】的「互動：24H客服」與【模組四】的 AI 風險管理，將幫助您建立完善的應對機制。" },
+                    { question: "除了傳統洗衣，我想發展 O2O 到府收送或異業合作，該如何起步？", solution: "LINE OA 就是您發展新商業模式的最佳起點。透過「線上預約」功能測試市場需求，利用「分眾訊息」與在地商家（如：咖啡廳、管委會）洽談合作，都能以最低成本進行市場驗證。", guidance: "這個進階議題將貫穿【模組二】的趨勢分析與【模組三】的進階應用，為您的事業開啟更多可能性。" },
+                ],
+                bio: {
+                    name: "TONY YANG 楊文澤老師",
+                    position: "融合商業策略與前瞻科技的實戰家",
+                    philosophy: "深刻理解中小企業資源有限的痛點，致力於將複雜的 AI 科技轉化為「人人可用」的實戰框架，強調『技術是工具，商業思維才是核心』，真正賦能店家提升品牌價值與營運效率。",
+                    tags: ["25年+ 實戰顧問", "前上市發言人", "AI 賦能導師", "洗衣產業數位轉型顧問"],
+                    sections: [ { id: 'pre-course', name: '課前聚焦' }, { id: 'intro', name: '講師介紹' }, { id: 'market-trend', name: '市場趨勢' }, { id: 'line-oa', name: 'LINE OA 實戰' }, {id: 'practice-lineoa', name: '實作演練'}, { id: 'case-study', name: '深度案例' }, { id: 'ai-toolbox', name: 'AI 工具箱' }, { id: 'mindset', name: '策略心法' }, { id: 'appendix', name: '附錄' } ],
+                    detailedBio: [
+                        {
+                            title: "現職",
+                            content: [
+                                "龍華科技大學 數位行銷暨跨境商務系 講師",
+                                "智策慧品牌顧問有限公司 資深數位行銷科技顧問"
+                            ]
+                        },
+                        {
+                            title: "學歷",
+                            content: [
+                                "台大 EMBA 商學組",
+                                "美國 Arizona State University (ASU) 互動式電腦多媒體設計",
+                                "北科大工業設計"
+                            ]
+                        },
+                        {
+                            title: "經歷",
+                            content: [
+                                "轉型創業：脈動心聯股份有限公司創辦人暨執行長",
+                                "宏碁集團建碁AOPEN(代碼:3046) 整合營銷處處長/全球品牌行銷總監 /企業發言人",
+                                "台灣數位看板多媒體聯盟(DSMA) 副會長",
+                                "第29屆亞太廣告年會-雲創台北，雲端數位體驗科技及場域數據行銷整合總規劃",
+                                "經濟部騰龍計畫，顧客參與式服務設計規劃，偕同計畫主持人",
+                                "台灣農產品生產追溯資訊系統及行銷推廣，計畫主持人",
+                                "基隆5G智慧街區多元美食導購推動計畫，偕同計畫主持人"
+                            ]
+                        },
+                        {
+                            title: "專家授課經歷",
+                            content: [
+                                "CPC (中國生產力中心) 第34/35/36/40屆『經營管理顧問師班』講師",
+                                "CPC (中國生產力中心) 培育中小企業成長創價能量 講師",
+                                "台大EMBA / 長榮EMBA 業師",
+                                "台北科技大學工業設計系 / 互動系 / 政大企管系/ 世新傳播管理系 / 企管系 業師",
+                                "2021MarTech行銷科技行銷長認證班 講師",
+                                "2021/ 2024 /2025 T大使與產業尖兵 講師",
+                                "第三屆/第四屆/第五屆/第六屆 MarTech行銷科技經理人培訓班講師",
+                                "2021/2022/2023 雲世代商圈數位轉型及永續經營 輔導顧問",
+                                "2025 新光人壽AI工具應用 企業內訓講師",
+                                "2025 經濟部中小企業暨新創署 – 中小微企業數位轉型計畫 講師"
+                            ]
+                        }
+                    ]
+                },
+                copyrightNotice: {
+                    title: "課程智慧財產權與應用說明",
+                    content: [ "本課程所有內容，包含但不限於獨創的框架、模型、策略與實戰案例，均為 TONY YANG 楊文澤老師累積超過 25 年實務經驗的智慧結晶，受相關智慧財產權法律保護。", "課程教材僅供報名學員個人學習、參考，並應用於自身經營的事業中。", "未經 TONY YANG 老師本人書面授權，嚴禁以任何形式進行重製、改作、散佈、公開傳輸，或用於商業教學、分享會等營利或非營利目的。感謝您的尊重與合作。" ]
+                },
+                laundryIndustryFocus: {
+                     painPoints: [
+                        { title: "在地肉搏戰：陷入「價格」與「時間」的雙重夾殺", description: "服務半徑小，同質性高。隔壁街開了新店就只能降價搶客，或標榜『24H取件』來吸引眼球，利潤越來越薄，工作時間卻越來越長。", solution: "透過 LINE OA 建立品牌護城河，用「價值」與「信任」取代價格戰，將過路客變成熟客，創造長期穩定營收。" },
+                        { title: "顧客關係淺：只做「一次性交易」，無法建立「長期信任」", description: "顧客上門只是一場交易，缺乏有效的溝通管道。洗完就走，下次可能就去了有優惠的另一家。無法累積品牌價值，只能永遠被動地等待客戶上門。", solution: "學習經營 LINE OA 私域流量，將一次性交易轉化為長期訂閱關係，透過持續的價值溝通，讓顧客持續回流。" },
+                        { title: "效率天花板：被「重複瑣事」綁架，老闆分身乏術", description: "老闆就是校長兼撞鐘。每天接聽電話、回覆「好了嗎？」、「多少錢？」，處理繁瑣的收衣、點交流程，耗費大量心力，無法思考如何「把生意做得更好」。", solution: "導入 LINE 自動化與 AI 小編，將您從重複性客服中解放，專注於服務優化與事業擴展等更有價值的老闆工作。" },
+                        { title: "數位孤島化：在「網路世界」中缺席，錯失新世代客群", description: "年輕一代習慣用 Google Map 尋找店家、看評價。如果您的店在網路上找不到，就等於對這群消費者「隱形」，白白將新客源拱手讓人。", solution: "建立您的第一個數位資產—LINE 官方帳號，主動出擊，在數位世界中建立灘頭堡，精準觸及新世代客群。" },
+                        { title: "客訴處理痛點：缺乏「標準流程」，小爭議演變成大危機", description: "一件衣服的損壞或遺失，若沒有標準化的溝通與處理流程，很容易從單純的客訴演變成網路負評，對長年累積的商譽造成嚴重打擊。", solution: "運用 LINE 建立標準化、一對一的客訴處理流程，將危機化為轉機，透過專業應對反而能提升顧客滿意度與信任感。" }
+                    ],
+                    goldenRules: [
+                        { 
+                            title: "法則一：從『被動等待』轉變為『主動關懷』", 
+                            description: "停止將自己定位為單純的洗衣店，開始成為顧客的「衣物護理顧問」。透過提供專業知識與主動提醒，建立不可取代的信任感。",
+                            actionPoints: [
+                                "<strong>建立專業內容：</strong> 定期分享「換季衣物收納技巧」、「不同材質的清洗禁忌」、「如何處理領口黃漬」等知識型內容。",
+                                "<strong>主動服務提醒：</strong> 換季時，主動透過 LINE 提醒顧客「該送洗厚棉被/大衣囉！」，並附上早鳥優惠。",
+                                "<strong>AI 賦能實踐：</strong> 使用 ChatGPT 腦力激盪 10 個顧客最關心的衣物保養主題，並生成專業且易懂的 LINE 圖文訊息初稿。"
+                            ]
+                        },
+                        { 
+                            title: "法則二：從『無差別溝通』轉變為『在地化深耕』", 
+                            description: "放棄對所有人說同樣的話。善用 LINE OA 的標籤功能，對不同客群（如：商辦區、住宅區、學生）說他們關心的話，將每一次溝通都變成一次精準的價值傳遞。",
+                            actionPoints: [
+                                "<strong>精準客戶貼標：</strong> 為顧客貼上「客群:上班族」、「服務:精緻乾洗」、「需求:急件」等標籤。",
+                                "<strong>客製化訊息溝通：</strong> 對「上班族」客群，推送西服、襯衫的專業護理方案；對「住宅區」家庭，推廣大型寢具的清洗優惠。",
+                                "<strong>AI 賦能實踐：</strong> 要求 AI 針對不同客群（如：學生、家庭主婦、上班族）撰寫不同語氣與訴求的優惠活動文案。"
+                            ]
+                        },
+                        { 
+                            title: "法則三：從『憑感覺經營』轉變為『數據化決策』", 
+                            description: "別再猜測顧客喜歡什麼！學會解讀 LINE OA 後台數據，讓真實的顧客行為告訴您下一步該怎麼走，將行銷預算花在刀口上。",
+                            actionPoints: [
+                                "<strong>解讀關鍵指標：</strong> 每週檢查「開封率」、「點擊率」、「優惠券使用率」，找出最受歡迎的服務與優惠方案。",
+                                "<strong>進行小規模測試 (A/B Test)：</strong> 在全面推播前，先針對「上班族」與「住宅區」測試兩種不同的優惠券，看哪個客群反應好再加碼。",
+                                "<strong>AI 賦能實踐：</strong> 將後台數據（如：寢具清洗優惠券點擊率最高）告訴 AI，請它分析成功要素，並規劃下一波更具吸引力的促銷活動。"
+                            ]
+                        }
+                    ]
+                },
+                linePlaybook: [
+                    { 
+                        id: 'attract', name: '1. 引流：好友招募', icon: '🎯', strategy: '將「鄰居」變為「忠實顧客」', 
+                        goal: '吸引周邊潛在顧客成為 LINE 好友，建立一個可隨時觸及、低成本、高效率的在地顧客名單池。', 
+                        tools: ['門市引流 QR Code', '在地社群導流', '好友歡迎訊息'], 
+                        examples: { 
+                            business: '提供「首次西服乾洗 9 折」作為加入好友誘因，並與鄰近商辦大樓合作曝光。',
+                            residential: '加入即贈「洗衣金 $50」，並在社區公告欄、電梯張貼 QR Code。',
+                            school: '提供「學生證洗衣優惠」，並與學生會或宿舍合作推廣。',
+                            specialty: '在戶外用品店、精品服飾店放置合作 QR Code，提供「特殊材質免費諮詢」服務。'
+                        }, 
+                        advanced: '透過 LINE 後台「分析」功能，追蹤不同管道（如：A社區、B商辦）的好友增加數，找出最有效的引流策略。' 
+                    },
+                    { 
+                        id: 'engage', name: '2. 互動：24H 客服', icon: '💬', strategy: '打造不打烊的「AI 數位店長」', 
+                        goal: '透過自動化工具，解決 80% 的重複性問題（價目表、營業時間、進度查詢），釋放寶貴人力。', 
+                        tools: ['圖文選單', '關鍵字自動回應', '洗衣進度通知'], 
+                        examples: {
+                            business: '圖文選單強調「企業方案」、「急件服務」，並設定關鍵字「襯衫」、「西裝」自動回覆價格。',
+                            residential: '設定「棉被」、「床單」等關鍵字回應，並在圖文選單提供「儲值優惠」查詢。',
+                            school: '設定「團體送洗」關鍵字，提供學生宿舍團體優惠方案。',
+                            specialty: '圖文選單提供「特殊洗劑介紹」、「服務案例」，建立專業形象。'
+                        }, 
+                        advanced: '串接洗衣管理系統，顧客送洗後可透過 LINE 查詢「洗衣進度」，並在完成時自動發送取衣通知，大幅提升體驗。' 
+                    },
+                    { 
+                        id: 'convert', name: '3. 轉換：精準促銷', icon: '💰', strategy: '從「訊息轟炸」到「貼心提醒」', 
+                        goal: '對顧客進行貼標分眾，在對的時傳送他們需要的資訊，將信任轉化為訂單。', 
+                        tools: ['分眾訊息', '顧客標籤 (Tags)', '優惠券'], 
+                        examples: {
+                            business: '對「商辦區」客群，在連假前推送「上班服飾送洗，放假沒煩惱」的提醒與優惠。',
+                            residential: '換季時，對「住宅區」客群推送「棉被、大衣換季清洗」的早鳥優惠。',
+                            school: '期末考、畢業季前，對「學區」客群推送「床單、窗簾清洗」的學生折扣。',
+                            specialty: '針對有「寵物用品清洗」標籤的顧客，推送專屬的清潔優惠方案。'
+                        }, 
+                        advanced: '深入分析後台數據，找出顧客的送洗週期，在預計的送洗時前一週發送提醒訊息與小額優惠券，主動創造生意。' 
+                    },
+                    { 
+                        id: 'retain', name: '4. 留存：忠誠度', icon: '❤️', strategy: '將「一次客」培養成「社區好鄰居」', 
+                        goal: '透過持續的關懷與便利的服務，建立超越商業的長期鄰里關係。', 
+                        tools: ['數位集點卡', '會員儲值方案', '洗衣知識分享'], 
+                        examples: {
+                            business: '推出「襯衫月票」方案，一次購買享有優惠價格，鎖定高頻率消費的上班族。',
+                            residential: '推出家庭儲值方案：「儲值 $3000 送 $500」，鎖定家庭客群。',
+                            school: '發行數位集點卡：「洗衣消費 1 次集 1 點，集滿 10 點免費洗一袋」。',
+                            specialty: '定期分享「Gore-Tex 如何保養」、「皮衣發霉怎麼辦」的專業知識，建立專家形象。'
+                        }, 
+                        advanced: '建立 LINE 社群 (OpenChat)，讓熟客在裡面交流生活資訊，店家偶爾分享洗衣小知識或突發優惠，營造社區歸屬感。' 
+                    }
+                ],
+                lineOACoreFeatures: [
+                    {
+                        id: 'rich-menu', title: '圖文選單：打造品牌的數位門面', icon: '🏠', description: '圖文選單是顧客加入好友後第一眼看到的品牌門面，它決定了顧客對您的第一印象。一個好的圖文選單，是 24 小時不打烊的「數位服務台」。',
+                        points: [ { title: '核心觀念：從「按鈕」到「自助服務台」', content: '將圖文選單視為您店面的延伸。它應該提供最清晰的導覽，讓顧客能一鍵找到 80% 他們想知道的資訊，例如：價目表、門市據點、線上預約、洗衣進度等。' }, { title: '規劃策略：使用者導向的資訊架構', content: '思考顧客最常問的問題是什麼？他們最想完成的任務是什麼？將這些項目放在最顯眼的位置。例如，「洗衣進度」和「價目表」的重要性，絕對高於「品牌故事」。' }, { title: 'AI 賦能實踐', content: '請 AI 扮演「使用者體驗設計師」，為您的洗衣店（例如：位於商辦區），規劃一個圖文選單的六宮格按鈕架構，並提供每個按鈕的建議文字與對應功能。' } ],
+                        richMenuExamples: [
+                            {
+                                title: '範例一：傳統/社區型洗衣店',
+                                description: '此設計著重於提供核心資訊與建立鄰里關係，目標是讓顧客感到方便、信賴。',
+                                buttons: [ { icon: '📋', label: '服務價目表', purpose: '公開透明，減少重複詢問。' }, { icon: '📍', label: '門市據點', purpose: '方便顧客導航或聯繫。' }, { icon: '📦', label: '洗衣進度查詢', purpose: '提升顧客體驗，減少詢問。' }, { icon: '🎟️', label: '本月優惠券', purpose: '刺激消費，引導轉換。' }, { icon: '⭐', label: '會員儲值', purpose: '提升顧客忠誠度與現金流。' }, { icon: '💡', label: '洗衣小知識', purpose: '提供價值，建立專家形象。' }, ]
+                            },
+                            {
+                                title: '範例二：智慧/O2O到府收送',
+                                description: '此設計專為線上預約與流程自動化而生。核心目標是簡化預約流程、提升營運效率。',
+                                buttons: [ { icon: '🗓️', label: '預約到府收送', purpose: '核心功能，直接導流至預約頁面。' }, { icon: '💰', label: '服務與報價', purpose: '線上估價，縮短決策路徑。' }, { icon: '🚚', label: '訂單進度追蹤', purpose: '提供透明的服務流程。' }, { icon: '❓', label: '常見問題 FAQ', purpose: '降低客服壓力，提升預約體驗。' }, { icon: '💼', label: '企業客戶方案', purpose: '開發 B2B 市場。' }, { icon: '💬', label: '聯絡線上客服', purpose: '解決售前售後問題。' }, ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'keyword-reply', title: '關鍵字自動回應：您的 24H 智慧助理', icon: '🤖', description: '將您從回答重複性問題的地獄中解放出來！透過設定常見問題的關鍵字，讓系統自動、即時地回覆顧客，大幅提升服務效率。',
+                        points: [ { title: '策略核心：鎖定「高頻率、低複雜」問題', content: '分析您的客服紀錄，找出最常被問到的問題，例如：「價格」、「營業時間」、「地址」、「好了嗎」。將這些設為關鍵字，是啟動自動化的第一步。' }, { title: '內容優化：不只給答案，更要引導下一步', content: '回覆內容除了提供答案，最好能附上一個行動呼籲 (Call to Action)。例如，回答完價格後，可以附上「點此查看本月優惠」的連結，引導顧客消費。' }, { title: 'AI 賦能實踐', content: '將您過去一個月的客戶問題列表丟給 AI，請它為您整理出前 10 大熱門關鍵字，並為每個關鍵字撰寫一則親切又專業的自動回覆腳本。' } ],
+                        keywordExamples: [
+                            { category: '通用類', keywords: ['價格', '價錢', '價目表', '多少錢'], response: '您好！👋 我們的詳細服務價目表請參考這裡喔：[請在此附上價目表連結或圖片]\n\n若有特殊材質或污漬處理需求，建議您帶衣物來現場，由專業師傅為您評估會更準確喔！😊' },
+                            { category: '進度查詢類', keywords: ['好了嗎', '洗好了嗎', '進度'], response: '您好！想查詢您的寶貝衣物進度嗎？\n\n您可以點擊下方圖文選單的「洗衣進度查詢」，輸入您的收據編號或手機號碼，即可即時追蹤喔！\n\n若有其他問題，也歡迎直接留言，我們會盡快回覆您！' },
+                            { category: '服務諮詢類', keywords: ['西裝', '襯衫', '棉被', '床單'], response: '您好！關於「西裝」的精緻乾洗服務，我們的收費是從 $XX 元起，會根據材質與髒污程度調整。\n\n我們採用專業環保洗劑，呵護您的頂級衣物。歡迎將西裝帶至門市，讓我們為您提供最專業的服務！👔' }
+                        ]
+                    },
+                    {
+                        id: 'tagging', title: '顧客標籤：精準行銷的基石', icon: '🏷️', description: '標籤是 LINE OA 最強大的功能之一，它讓您從「群發轟炸」走向「精準溝通」，是實現個人化行銷、提升顧客忠誠度的核心關鍵。',
+                        points: [ { title: '核心觀念：為顧客建立一個「數位檔案」', content: '每一次的互動，都是為顧客貼上新標籤的機會。目標是讓您在後台，就能清晰地看到每位顧客的輪廓與需求。' }, { title: '標籤策略方法論 (手動 + 自動)', content: '<strong>1. 手動貼標籤 (一對一聊天中的洞察):</strong> 在與顧客的 1-on-1 對話中，當您得知關鍵資訊時，立即點擊顧客名稱旁的「+標籤」按鈕。<br/>- <strong>步驟 1：</strong> 在與顧客的聊天室中，點擊右上角的顧客檔案。<br/>- <strong>步驟 2：</strong> 在標籤區塊點擊「編輯」。<br/>- <strong>步驟 3：</strong> 輸入您建立好的標籤 (如 <code>客群:商辦區</code>) 或直接新增標籤，然後儲存。<br/><strong>2. 自動貼標籤 (善用 LINE 功能):</strong><br/>- <strong>透過加入好友管道：</strong> 為不同的 QR Code 設定不同的標籤。例如，在商辦大樓電梯張貼的 QR Code，自動貼上 <code>客群:商辦區</code> 的標籤。<br/>- <strong>透過問卷功能：</strong> 建立簡單的問卷（如「洗衣需求調查」），顧客填答後，系統可根據其回答自動貼上標籤（例如選擇「重視環保」的顧客，自動貼上 <code>偏好:環保洗劑</code>）。' }, { title: 'AI 賦能實踐', content: '直接將以下指令複製給 AI，即可產出專屬您產業的標籤系統：<br/><br/><code class="text-xs p-2 bg-gray-200 rounded block whitespace-pre-wrap">你是一位專業的洗衣店 LINE OA 行銷顧問。請為我設計一套包含「客群、服務、偏好」三個維度的完整顧客標籤系統，並提供每個維度至少5個標籤範例。</code><br/><br/><div class="mt-2 text-sm p-3 bg-gray-200 rounded"><strong>【AI 產出範例】</strong><br/>- <strong>客群標籤：</strong><code>客群:商辦區</code>, <code>客群:住宅區</code>, <code>客群:學生</code>, <code>狀態:VIP</code>, <code>狀態:沉睡客</code><br/>- <strong>服務標籤：</strong><code>服務:乾洗</code>, <code>服務:水洗</code>, <code>服務:寢具</code>, <code>服務:特殊材質</code>, <code>服務:到府收送</code><br/>- <strong>偏好標籤：</strong><code>偏好:急件</code>, <code>偏好:環保洗劑</code>, <code>偏好:熨燙</code>, <code>回饋:客訴</code>, <code>互動:已預約</code></div>' } ]
+                    },
+                     {
+                        id: 'coupon-design', title: '優惠券設計：刺激消費的臨門一腳', icon: '🎟️', description: '優惠券不只是折扣，更是引導顧客行為、提升客單價、刺激回購的強大策略工具。',
+                        points: [ { title: '核心觀念：從「折扣」思維到「策略」思維', content: '發券前，先問自己「這次的目標是什麼？」是為了吸引新客？提升消費頻率？還是推廣特定服務？不同的目標，決定了完全不同的券種設計。' }, { title: '設計策略：引導行為的四種券型', content: '<strong>1. 新客券：</strong>降低初次消費門檻（如：首次送洗 9 折）。<br/><strong>2. 滿額券：</strong>鼓勵顧客一次送洗更多衣物（如：消費滿$500折$50）。<br/><strong>3. 服務推廣券：</strong>引導顧客嘗試高毛利服務（如：送洗西裝，享襯衫免費熨燙）。<br/><strong>4. 喚醒券：</strong>針對超過三個月未消費的顧客發送專屬優惠，刺激回訪。' }, { title: 'AI 賦能實踐', content: '請 AI 扮演「資深零售行銷專家」，針對您的目標（例如：提升雨季的乾衣服務使用率），設計三款不同誘因的優惠券活動文案，並分析各自的優劣勢。' } ],
+                        couponExamples: [
+                            { title: '新客券', icon: '👋', description: '首次送洗享 9 折優惠', details: '目標：降低新客初次消費的心理門檻，用低成本獲取一位在地新顧客。', color: '#3B82F6' },
+                            { title: '滿額券', icon: '🛍️', description: '單筆消費滿 $500 現折 $50', details: '目標：鼓勵顧客一次送洗更多衣物，有效提升客單價 (AOV)。', color: '#F59E0B' },
+                            { title: '換季推廣券', icon: '🧥', description: '送洗大衣/棉被 享 88 折', details: '目標：在特定季節主動出擊，刺激高單價、高需求的服務消費。', color: '#10B981' },
+                            { title: '會員儲值禮', icon: '👑', description: '儲值 $2000 送 $300 洗衣金', details: '目標：鎖定忠實顧客，提升顧客終身價值 (LTV) 與店內現金流。', color: '#8B5CF6' }
+                        ]
+                    }
+                ],
+                practicalExercises: {
+                    lineOa: {
+                        id: 'practice-lineoa', icon: '✍️', title: '【動手實作 1】設計你的數位門面與智慧助理',
+                        description: '理論結合實踐，是掌握技能的最佳路徑。請根據您店家的實際情況，完成以下兩個小練習。',
+                        steps: [
+                            '<strong>圖文選單草圖：</strong> 拿出一張紙和筆，根據您店家的主要客群與服務項目，手繪一個您理想中的 LINE OA 六宮格圖文選單，並簡單標示每個按鈕的名稱與功能。',
+                            '<strong>關鍵字腳本：</strong> 寫下 3 個您的顧客最常透過電話或當面詢問的問題（例如：價格、時間、特殊服務），並為每一個問題設計一則專業、親切且能引導下一步行動的「自動回應訊息」。'
+                        ]
+                    },
+                    textPrompt: {
+                        id: 'practice-text', icon: '✍️', title: '【動手實作 2】你的第一位 AI 文案助理',
+                        description: '現在，讓我們練習如何對 AI 下達清晰的指令，讓它成為您的得力助手。',
+                        steps: [
+                            '<strong>定義行銷任務：</strong> 首先，設定一個明確的行銷目標。例如：「推廣本店最新的『夏季衣物抗黃換季清洗』優惠活動」。',
+                            '<strong>套用 Prompt 框架：</strong> 打開您慣用的 AI 工具（如 ChatGPT, Gemini），運用本課程教授的「結構化 Prompt 指令」七大要素，撰寫一則完整的指令給 AI。',
+                            '<strong>審核與優化：</strong> 檢視 AI 產出的文案初稿。思考：它是否符合您的品牌語氣？是否遺漏了重要資訊？動手修改它，加入您店家的獨特風格與人性溫度，讓文案更臻完美。'
+                        ]
+                    },
+                    imagePrompt: {
+                         id: 'practice-image', icon: '🎨', title: '【動手實作 3】AI 視覺魔法師初體驗',
+                         description: '視覺是行銷的關鍵第一印象。這個練習將幫助您學會如何將腦中的畫面，轉化為 AI 看得懂的指令。',
+                         steps: [
+                             '<strong>構思宣傳畫面：</strong> 請先想像一幅最能代表您店家「換季優惠活動」的宣傳圖。它給人什麼感覺？（例如：清新、專業、溫暖？）畫面中有什麼元素？',
+                             '<strong>拆解視覺指令：</strong> 運用課程中教授的「圖像生成心法」，將您的想像，拆解成「主體」、「場景」、「風格」、「光線」、「構圖」等具體的英文關鍵字。',
+                             '<strong>組合 Prompt：</strong> 將這些關鍵字，組合成一則完整的、適合輸入到 AI 圖像生成工具的英文 Prompt。這個練習的重點在於「思考與拆解」，而非生成完美的圖片。'
+                         ]
+                    }
+                },
+                aiTools: [
+                    { category: '思考、規劃與搜尋', icon: '🧠', tools: [ { name: 'ChatGPT & Gemini', description: '您的 AI 策略軍師與創意大腦。', lineOaApplication: '<strong>LINE OA 應用：</strong> Brainstorm 一整個月的 LINE OA 主題內容（如：雨季乾衣、換季收納）、撰寫吸引人的圖文訊息文案、設計在地化的促銷活動。' }, { name: 'NotebookLM', description: '您的私人知識庫與研究助理。', lineOaApplication: '<strong>LINE OA 應用：</strong> 上傳各種衣物材質的洗滌護理標準作業流程(SOP)，快速生成專業知識型文章，用於 LINE 圖文訊息或社群貼文，建立專家形象。' }, { name: 'Perplexity', description: '結合 AI 的對話式搜尋引擎，提供精準、附帶來源的答案。', lineOaApplication: '<strong>LINE OA 應用：</strong> 快速查詢競爭對手的最新活動、了解新型環保洗劑的評價，作為 LINE 內容行銷與經營策略的參考。' } ] },
+                    { category: '圖像生成與視覺編修', icon: '🎨', tools: [ { name: 'Gemini & ChatGPT (多模態)', description: '內建的 DALL-E 3 和 Imagen 模型，能夠根據文字描述快速生成高品質圖片。', lineOaApplication: '<strong>LINE OA 應用：</strong> 產生獨一無二的洗衣店吉祥物、為優惠券或活動設計「衣物煥然一新」的吸睛配圖、製作圖文選單的背景圖。' }, { name: 'KlingAI / Midjourney', description: '專業級的圖像與動畫生成工具，能產出極具藝術感的視覺作品。', lineOaApplication: '<strong>LINE OA 應用：</strong> 製作高質感的品牌形象圖（如：潔淨、專業、溫暖的店內氛圍），或生成短動畫用於 LINE Voom，提升品牌專業度。' }, { name: 'Canva', description: '視覺設計的瑞士刀，是所有行銷素材最終產出的主力平台。', lineOaApplication: '<strong>LINE OA 應用：</strong> 將 AI 生成的圖片，快速套用模板製作成符合 LINE 尺寸的價目表、圖文訊息、優惠券，是行銷執的最後一哩路。' } ] },
+                    { category: '影片生成與短影音製作', icon: '🎬', tools: [ { name: 'SORA / Veo / KlingAI', description: '頂尖的文生影片模型，能將您的創意轉化為動態影像。', lineOaApplication: '<strong>LINE OA 應用：</strong> 製作「泛黃襯衫變潔白」的縮時影片、展示專業熨燙技巧的短片，發佈於 LINE Voom 吸引眼球。' }, { name: 'CapCut (剪映)', description: '功能強大且易於上手的影片剪輯軟體。', lineOaApplication: '<strong>LINE OA 應用：</strong> 快速剪輯店內環境介紹、特殊污漬處理過程等短影音，是 LINE Voom 內容產製的主力工具。' } ] },
+                ],
+                promptFramework: [
+                    { icon: '💡', title: "基礎核心：文本生成的結構化 Prompt 指令", subtitle: "高品質輸出的關鍵，在於讓 AI 精準理解你的需求", description: "一個結構完整的 Prompt 能引導 AI 在正確的框架下思考，避免產生模糊或無關的答案。請務必掌握以下核心要素：", elements: [ { name: "1. What (任務)", detail: "清晰定義任務。例如：「撰寫一篇針對<strong class='font-bold' style='color:#00529B'>『附近上班族』</strong>的 LINE 推播文案」。" }, { name: "2. Why (目的)", detail: "說明最終目標。例如：「目的是為了推廣我們的<strong class='font-bold' style='color:#00529B'>『襯衫精緻乾洗』</strong>月票方案」。" }, { name: "3. Who (角色/受眾)", detail: "指定 AI 角色及溝通對象。例如：「你是一位<strong class='font-bold' style='color:#00529B'>專業的洗衣職人</strong>，對象是重視專業形象與生活效率的上班族」。" }, { name: "4. How (格式/風格)", detail: "規定輸出格式、語氣。例如：「請用<strong class='font-bold' style='color:#00529B'>專業且有效率的語氣</strong>，格式為：[標題] + [內文] + [行動呼籲]，總字數在 150 字內」。" }, { name: "5. Limit (限制)", detail: "設定限制條件，避免離題。例如：「請<strong class='font-bold' style='color:#00529B'>避免使用過於花俏的詞彙</strong>，重點強調專業、便利、高CP值」。" }, { name: "🔑 6. Context (背景資料) - 避免AI幻覺的關鍵！", detail: "這是避免 AI 產生「幻覺」(一本正經地胡說八道) 的最關鍵步驟！在提問時，盡可能提供完整的<strong class='font-bold' style='color:#00529B'>背景資料、參考範例、以及相關的上下文資訊</strong>。你給的資料越豐富，AI 就越能理解您的真實意圖，產出更貼切、更準確的內容。", imgSrc: AI_HALLUCINATION_IMAGE }, { name: "✅ 7. Human Review (人類最終審核)", detail: "<strong>AI 是您的副駕，不是主駕</strong>。AI 產出的內容<strong class='font-bold' style='color:#D92D20'>務必</strong>經過您的專業判斷進行最終修改，確保其準確性、符合品牌調性，並注入真正的人性溫度。" } ] },
+                    { icon: '➡️', title: "進階對話：追問 (Deepen)", subtitle: "從「單點答案」到「方案比較」的關鍵技巧", description: '當 AI 給出初步答案後，不要就此打住。透過追問，您可以挖掘更多可能性。<br/><strong>實戰句法：</strong>「針對這個襯衫月票方案，請提供三個不同的定價策略。」、「除了這個標題，還有沒有更強調『效率』的選項？」' },
+                    { icon: '🔄', title: "進階對話：反問 (Challenge)", subtitle: "引導 AI 思考您沒想到的盲點", description: '扮演反對者，挑戰 AI 的假設與結論。這能迫使 AI 從不同角度思考。<br/><strong>實戰句法：</strong>「你覺得這個方案對小資族來說，吸引力足夠嗎？」、「如果競爭對手也推出類似方案，我們該如何應對？」' },
+                    { icon: '✍️', title: "優化技巧：改寫 (Rewrite)", subtitle: "一份內容，多種用途的最佳捷徑", description: '這是內容再利用的最強技巧。要求 AI 根據不同平台、不同受眾或不同目的，變換內容的語氣、風格和長度。<br/><strong>實戰句法：</strong>「請將這篇專業的洗衣知識文章，改寫成一篇適合發在 Facebook 的、與鄰居互動的短貼文。」' },
+                    { icon: '📖', title: "優化技巧：擴寫 (Expand)", subtitle: "從「單點概念」到「完整論述」的內容增幅術", description: '當 AI 產出一個好的觀點或大綱時，您可以要求它針對特定段落進行擴充，增加細節、舉例或佐證，讓內容更飽滿。<br/><strong>實戰句法：</strong>「這個觀點很棒，請針對第二點『在地化深耕』，擴寫成 300 字的詳細說明，並加入一個洗衣店的實際案例。」' }
+                ],
+                imagePromptingFramework: {
+                    title: "圖像生成心法：從想法到畫面的精準溝通",
+                    description: "AI 圖像生成的核心，在於學會如何下達「看得懂的指令」。一個好的 Prompt 如同給 AI 畫師一份清晰的設計稿，能大幅提升圖片的準確性與質感。",
+                    foundation: { title: "基礎結構：人、物、境的黃金三角", description: "這是所有成功圖像 Prompt 的基石，確保 AI 能理解您想畫的「核心內容」。", elements: [ { name: "主體 (Subject)", detail: "圖片中最重要的主角是誰？<br/>例：一件<strong class='font-bold'>泛黃的白色襯衫</strong>和一件<strong class='font-bold'>潔白如新的白色襯衫</strong>。" }, { name: "場景 (Environment)", detail: "主角在哪裡？背景是什麼？<br/>例：在一個<strong class='font-bold'>明亮、簡潔的背景中</strong>，一半是黃色，一半是藍色。" }, { name: "互動 (Action/Object)", detail: "主角在做什麼？<br/>例：兩件襯衫<strong class='font-bold'>並排對比</strong>。" } ] },
+                    advanced: { title: "進階技法：注入靈魂的七大藝術指令", description: "當基礎結構穩固後，透過以下藝術指令的疊加，您就能讓 AI 產出具備專業美感、風格獨特的商業級圖像。", elements: [ { name: "1. 藝術風格", description: "模仿特定流派。", example: "例如：皮克斯動畫風格 (in the style of Pixar animation), 溫馨插畫風格, 現代簡約風格。" }, { name: "2. 構圖", description: "決定畫面的視角。", example: "例如：產品平鋪拍攝 (flat lay photography), 特寫鏡頭 (close-up shot), 對角線構圖。" }, { name: "3. 光線", description: "模擬真實的燈光效果。", example: "例如：明亮的自然光 (bright natural light), 柔和的窗光, 聚光燈效果。" }, { name: "4. 細節與質感", description: "強調材質或特定效果。", example: "例如：超高解析度 (hyper-detailed), 4K, 織物質感 (fabric texture)。" } ] }
+                },
+                imageEditingFramework: {
+                    title: "圖像編修與整合：從 AI 素材到行銷成品", icon: "✂️", description: "AI 生成的圖片只是半成品。真正的魔法，發生在您將這些素材，透過編修與整合，轉化為能直接應用於 LINE 行銷的「即戰力素材」。",
+                    points: [ { title: "1. AI 素材生成", content: "使用 Gemini, Midjourney 等工具，生成高品質的「洗衣前後對比」、「潔淨感」等基礎圖像素材。" }, { title: "2. 快速雲端編修", content: "利用 Canva 等工具的 AI 功能，進行一鍵去背、調整光線，快速處理原始素材。" }, { title: "3. 整合設計", content: "在 Canva 中，將編修好的圖片，加上您的 Logo、活動文案、價格等資訊，排版成符合 LINE 尺寸的價目表或優惠券。" }, { title: "4. 發佈與應用", content: "將最終完成的設計稿，應用於您的 LINE OA 圖文選單、圖文訊息、Voom 貼文等，實現從 AI 創意到商業價值的最後一哩路。" } ]
+                },
+                aiRisks: [
+                    { title: "失去人性溫度", description: "過度依賴自動化回覆，可能讓品牌顯得冷漠，尤其在處理客訴或特殊衣物諮詢時。必須謹慎設定自動與手動的界線。" },
+                    { title: '資訊準確性', description: "AI 可能會提供錯誤的洗滌建議。所有由 AI 產出的專業知識（如特殊材質護理），都必須經過專家的審核才能發布。" },
+                    { title: "客戶隱私", description: "切勿將客戶的個資或衣物照片輸入公開的 AI 模型。若提供到府收送，需妥善保護客戶地址等敏感資訊。" },
+                    { title: "服務承諾風險", description: "AI 客服可能做出超出店家能力的承諾（如「保證去除所有污漬」）。需設定明確的免責聲明與服務條款，並由人工介入最終確認。" }
+                ],
+                masterMindset: [
+                    { quote: "如果你在市場上沒有獨特性,那麼你就只能參與價格競爭。", author: "Jack Trout" },
+                    { quote: "成功的行銷來自於『故事+產品+體驗』的完整結合。", author: "Donald Miller" },
+                    { quote: "品牌的目標不是讓所有人都喜歡,而是讓正確的人熱愛。", author: "Marty Neumeier" },
+                    { quote: "顧客記住的不是你說了什麼,而是你讓他們感受到什麼。", author: "Maya Angelou" },
+                    { quote: "最成功的企業不是賣產品,而是賣解決方案。", author: "Clayton Christensen" }
+                ],
+                aiToolListData: [
+                    { category: '思考與規劃類', toolName: 'ChatGPT / Gemini', coreUse: '思考討論、企劃發想、觀點想法、概念延伸、深度研究、日常對話、生活應用、顧問平台', typicalUseCase: '腦力激盪、課程設計、專案構想、策略討論' },
+                    { category: '思考與規劃類', toolName: 'GitMind', coreUse: '心智圖繪製、邏輯整理', typicalUseCase: '梳理複雜問題、架構化思路、規劃專案流程' },
+                    { category: '資訊查詢與摘要類', toolName: 'Perplexity', coreUse: '網路即時資訊查詢、比較分析', typicalUseCase: '查找方案比較、交通資訊、行程規劃' },
+                    { category: '資訊查詢與摘要類', toolName: 'NotebookLM', coreUse: '大量資料快速理解、語音摘要、主題整理、問答彙整', typicalUseCase: '處理長篇文件、課程資料、會議內容消化' },
+                    { category: '資訊查詢與摘要類', toolName: 'Google AI Studio', coreUse: '語音轉文字、會議摘要', typicalUseCase: '會議記錄整理、訪談逐字稿轉換' },
+                    { category: '簡報與內容轉換類', toolName: 'Gamma', coreUse: '資訊轉 PPT 資產化', typicalUseCase: '將研究成果、資料整理成簡報' },
+                    { category: '簡報與內容轉換類', toolName: 'NapkinAI', coreUse: '文字段落轉插圖', typicalUseCase: '課程圖解、社群文案插圖' },
+                    { category: '圖像與視覺創作類', toolName: 'Canva', coreUse: '圖像設計、AI修圖、影片編修', typicalUseCase: '社群圖卡、行銷海報、課程素材設計' },
+                    { category: '圖像與視覺創作類', toolName: 'KlingAI', coreUse: 'AI圖像與動畫生成', typicalUseCase: '角色動態設計、視覺故事創作' },
+                    { category: '圖像與視覺創作類', toolName: 'Midjourney', coreUse: '高畫質質感圖像生成', typicalUseCase: '品牌視覺、封面圖、藝術創作' },
+                    { category: '聲音與音樂類', toolName: 'MiniMax, Clone Voice', coreUse: '文字轉語音', typicalUseCase: '課程配音、虛擬主持人語音' },
+                    { category: '聲音與音樂類', toolName: 'SUNO', coreUse: 'AI 音樂創作', typicalUseCase: '影片配樂、品牌音樂設計' },
+                    { category: '虛擬角色類', toolName: 'D-ID', coreUse: 'AI 虛擬代言人影片', typicalUseCase: '課程開場、品牌介紹影片' },
+                    { category: '影片製作類', toolName: '剪映', coreUse: '影片剪輯', typicalUseCase: '課程影片、短影音製作' },
+                    { category: '手機 APP', toolName: '小影、美圖秀秀, Playground, mojo, Beatleap', coreUse: '行動影片與圖片編修', typicalUseCase: '即時社群發佈、影片快速編輯' },
+                    { category: '私域平台經營類', toolName: 'Line OA', coreUse: '官方帳號經營、訊息推播', typicalUseCase: '學員互動、行銷推播' },
+                ],
+                aiFiveQuadrants: {
+                    title: "附錄二: TONY 老師的 AI 五象限", imageUrl: AI_FIVE_QUADRANTS_IMAGE, description: "這套框架是 TONY 老師獨創的 AI 應用戰略思維模型，旨在幫助您釐清在不同商業情境下，應該如何思考與定位 AI 所扮演的角色，從而做出最有效益的決策。",
+                    quadrants: [
+                        { id: 'ai-plus', symbol: 'AI+', title: 'AI 加法', core: "從工具出發的技術導向，強調先從技術工具切入，建立AI技能基礎，視這些技能為內功修煉期。", explanation: "此階段重視AI素養(AI Literacy)的培養，了解AI原理、能力與局限。精通工具本身並非最終目的，而是內化為一種隨時能支援解決問題的『戰術』能力。", application: "洗衣店老闆參加AI圖像生成工作坊，學習如何為店內活動設計獨特的視覺素材。" },
+                        { id: 'plus-ai', symbol: '+AI', title: '加 AI', core: "從需求出發的應用導向，以真實需求和問題為出發點，將AI作為解決問題的工具。", explanation: "理論基礎是人本設計與設計思考，先定義痛點，再思考技術如何介入。不是先問『AI能做什麼』，而是『有哪些事可讓AI來幫我做』。", application: "為了解決顧客關係疏遠的痛點，導入結合AI的LINE OA自動回應系統，提供24小時不間斷的客服，提升顧客信任感。" },
+                        { id: 'ai-minus', symbol: 'AI-', title: 'AI 減法', core: "做減法的效率導向，利用AI來移除繁瑣或低價值的工作步驟，以提升效率和專注核心。", explanation: "其價值在於為我們『減負』(subtraction)，砍掉不必要的流程與干擾。最好的AI應用，不是讓你做更多事，而是讓你少做沒必要的事。", application: "導入AI客服自動回覆『洗衣進度』、『價目表』、『營業時間』等 80% 的常見問題，讓店長能專注於處理特殊客訴與拓展業務。" },
+                        { id: 'ai-divide', symbol: 'AI/', title: 'AI 除法', core: "進行重構的系統導向，在AI的輔助下對現有業務和工作流程進行重構與再造。", explanation: "『除法』意味著拆解與分工，將複雜任務拆解成更小的部分，再重新建構一個更有效的系統。AI真正厲害的地方，是讓我們重新看見事情該怎麼做。", application: "將傳統『一人包辦』的收衣、分類、清洗、整燙、通知流程，拆解為由不同AI工具輔助的模組，例如AI影像辨識輔助分類、系統自動發送取衣通知。" },
+                        { id: 'xai', symbol: '×AI', title: '乘載 AI', core: "設計角色的共創導向，AI不再只是工具，而是被設計成團隊成員、協作者，與人共同創造價值。", explanation: "『乘法』意味著人與AI的能力相乘，發揮1+1>2的效果。AI不是你手上的工具，而是你工作流程中的一份子，形成所謂的『仿生組織』。", application: "店家與AI共同創作一系列『洗衣小知識』的社群短影音，由AI生成腳本與虛擬主持人，店長負責提供專業知識與最終審核，打造獨特的品牌內容。" }
+                    ]
+                }
+            };
+
+            const scrollToSection = (id) => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            };
+
+            return (
+                <div className="min-h-screen antialiased font-sans" style={{ backgroundColor: COLORS.GRAY_LIGHT }}>
+                    <style>
+                        {`
+                        .font-sans { font-family: 'Noto Sans TC', sans-serif; }
+                        .font-normal { font-weight: 400 !important; }
+                        .font-bold { font-weight: 700 !important; }
+                        .font-extrabold { font-weight: 900 !important; }
+                        .text-gray-700 { color: ${COLORS.PRIMARY_DARK} !important; font-weight: 400 !important; }
+                        .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-lg { color: ${COLORS.PRIMARY_DARK} !important; }
+                        
+                        .accordion-content {
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: max-height 0.5s ease-in-out;
+                        }
+                        .accordion-content.open {
+                            max-height: 1000px; /* A large enough value */
+                        }
+                        @keyframes fadeIn {
+                            from { opacity: 0; transform: translateY(-5px); }
+                            to { opacity: 1; transform: translateY(0); }
+                        }
+                        .animate-fade-in {
+                            animation: fadeIn 0.4s ease-out;
+                        }
+                        `}
+                    </style>
+                    
+                    <header className="sticky top-0 z-50 shadow-xl border-b-4" style={{ backgroundColor: COLORS.PRIMARY_DARK, borderColor: COLORS.ACCENT_BLUE }}>
+                        <nav className="max-w-7xl mx-auto flex flex-wrap items-center justify-between p-3">
+                            <h1 className="text-xl md:text-2xl font-bold text-white"><span style={{ color: COLORS.ACCENT_GREEN }}>洗衣產業</span> LINE OA & AI 整合行銷</h1>
+                            <div className="flex flex-wrap gap-2 md:gap-4 mt-2 md:mt-0">
+                                {data.bio.sections.map(section => (
+                                    <button
+                                        key={section.id}
+                                        onClick={() => scrollToSection(section.id)}
+                                        className="text-sm md:text-base font-bold px-3 py-1 rounded-sm text-white hover:text-white transition-colors shadow-md border"
+                                        style={{ backgroundColor: 'transparent', borderColor: COLORS.ACCENT_GREEN, color: COLORS.ACCENT_GREEN }}
+                                        onMouseEnter={(e) => e.target.style.backgroundColor = COLORS.ACCENT_BLUE}
+                                        onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
+                                    >
+                                        {section.name}
+                                    </button>
+                                ))}
+                            </div>
+                        </nav>
+                    </header>
+
+                    <main className="max-w-7xl mx-auto p-0 sm:p-6 md:p-8 pt-10">
+                        <h1 className="text-4xl md:text-5xl font-extrabold text-center mb-12 px-6" style={{ color: COLORS.PRIMARY_DARK }}>
+                            <span style={{ color: COLORS.ACCENT_BLUE }}>洗衣產業實戰</span> | LINE OA 與 生成式 AI 整合行銷課程
+                        </h1>
+                        
+                        <PreCourseFocus questions={data.preCourseQuestions} />
+                        <InstructorAndIntro bio={data.bio} />
+                        <CopyrightNotice notice={data.copyrightNotice} />
+
+                        <MarketTrendAndOpportunity 
+                            laundryIndustryFocus={data.laundryIndustryFocus} 
+                            goldenRules={data.laundryIndustryFocus.goldenRules}
+                        />
+
+                        <LineOAPlaybook 
+                            playbook={data.linePlaybook} 
+                            coreFeatures={data.lineOACoreFeatures}
+                        />
+                        
+                        <PracticalExercise {...data.practicalExercises.lineOa} />
+
+                        <CaseStudyWantShowLaundry />
+
+                        <AIToolbox 
+                            aiTools={data.aiTools} 
+                            promptFramework={data.promptFramework} 
+                            imagePromptingFramework={data.imagePromptingFramework}
+                            imageEditingFramework={data.imageEditingFramework}
+                            aiRisks={data.aiRisks}
+                            exercises={
+                                {
+                                    textPrompt: data.practicalExercises.textPrompt,
+                                    imagePrompt: data.practicalExercises.imagePrompt
+                                }
+                            }
+                        />
+                        
+                        <MasterMindset mindsets={data.masterMindset} />
+
+                        <Appendix tools={data.aiToolListData} framework={data.aiFiveQuadrants} />
+
+                        <footer className="mt-16 pt-8 border-t text-center text-gray-500 max-w-7xl mx-auto px-6" style={{ borderColor: COLORS.GRAY_LIGHT }}>
+                            <p className="text-base font-normal" style={{ color: COLORS.PRIMARY_DARK }}>© 2025 TONY YANG 楊文澤 老師 | AI共創導師 | 中小企業數位轉型系列課程</p>
+                        </footer>
+                    </main>
+                </div>
+            );
+        };
+
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>
